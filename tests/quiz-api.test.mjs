@@ -1,0 +1,154 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { createQuizApi, parseQuiz, parseTake } from '../src/services/api/quiz.ts';
+import { routeId } from '../src/features/quiz/route.ts';
+
+const question = {
+  id: 2,
+  content: '你好 nghĩa là gì?',
+  score: 1,
+  answers: [
+    { id: 3, content: 'Xin chào' },
+    { id: 4, content: 'Tạm biệt' },
+  ],
+};
+const quiz = {
+  id: 1,
+  title: 'Chào hỏi',
+  summary: null,
+  level: 'HSK1',
+  host: { id: 7, user_name: 'student' },
+  questions_count: 1,
+  score: 1,
+  questions: [question],
+};
+const take = {
+  id: 9,
+  quiz_id: 1,
+  status: 'in_progress',
+  score: 0,
+  started_at: '2026-10-19T00:00:00Z',
+  finished_at: null,
+  quiz: { id: 1, title: 'Chào hỏi' },
+  total_questions: 1,
+  answered_count: 1,
+  correct_count: 0,
+  max_score: 1,
+  questions: [{ ...question, selected_answer_id: 4, correct_answer_id: null }],
+};
+const meta = { current_page: 1, last_page: 1, total: 1 };
+
+test('library filters are encoded and creation uses the agreed authenticated API contract', async () => {
+  const calls = [];
+  const api = createQuizApi(async (...args) => {
+    calls.push(args);
+    return args[1] === 'POST' ? { data: quiz } : { data: [quiz], meta };
+  });
+  const page = await api.list({ q: '  你好 & quiz  ', level: 'HSK1', mine: true, page: 2 });
+  const query = new URL(calls[0][0], 'https://example.test').searchParams;
+  assert.equal(query.get('q'), '你好 & quiz');
+  assert.equal(query.get('mine'), '1');
+  assert.equal(query.get('level'), 'HSK1');
+  assert.equal(query.get('page'), '2');
+  assert.equal(page.data[0].host.user_name, 'student');
+  const input = {
+    title: 'Chào hỏi',
+    level: 'HSK1',
+    questions: [
+      {
+        content: question.content,
+        answers: question.answers.map(({ content }) => ({ content })),
+        correct_answer_index: 0,
+      },
+    ],
+  };
+  assert.equal((await api.create(input)).id, 1);
+  assert.deepEqual(calls[1], ['/quizzes', 'POST', input]);
+});
+
+test('playing and retrying uses server IDs, POST saves and PUT finishes', async () => {
+  const calls = [];
+  const api = createQuizApi(async (...args) => {
+    calls.push(args);
+    const path = args[0];
+    if (path.endsWith('/finish'))
+      return {
+        data: {
+          ...take,
+          status: 'completed',
+          finished_at: '2026-10-19T00:01:00Z',
+          questions: [{ ...take.questions[0], correct_answer_id: 3 }],
+        },
+      };
+    if (path.endsWith('/answers')) return { data: { id: 1 } };
+    return { data: take };
+  });
+  assert.equal(await api.start(1), 9);
+  assert.equal((await api.take(9)).questions[0].selected_answer_id, 4);
+  await api.answer(9, 2, 3);
+  const completed = await api.finish(9);
+  assert.equal(completed.questions[0].correct_answer_id, 3);
+  assert.deepEqual(calls[2], ['/takes/9/answers', 'POST', { question_id: 2, answer_id: 3 }]);
+  assert.deepEqual(calls[3], ['/takes/9/finish', 'PUT']);
+  await assert.rejects(api.take(-1), (error) => error.status === 404);
+  assert.equal(calls.length, 4);
+});
+
+test('quiz response rejects broken IDs, malformed choices, counts and unknown levels', () => {
+  assert.equal(parseQuiz(quiz).questions[0].answers.length, 2);
+  for (const broken of [
+    null,
+    {},
+    { ...quiz, id: 0 },
+    { ...quiz, level: 'HSK99' },
+    { ...quiz, questions_count: 2 },
+    { ...quiz, questions: [{ ...question, answers: [question.answers[0], question.answers[0]] }] },
+  ]) {
+    assert.throws(
+      () => parseQuiz(broken),
+      (error) => error.status === 502,
+    );
+  }
+  assert.equal(
+    'correct' in
+      parseQuiz({
+        ...quiz,
+        questions: [{ ...question, answers: question.answers.map((a) => ({ ...a, correct: true })) }],
+      }).questions[0].answers[0],
+    false,
+  );
+});
+
+test('attempt parser rejects leaked answer keys before finish and choices from another question', () => {
+  assert.equal(parseTake(take).questions[0].correct_answer_id, null);
+  for (const broken of [
+    { ...take, quiz: { id: 2, title: 'other' } },
+    { ...take, questions: [] },
+    { ...take, questions: [{ ...take.questions[0], correct_answer_id: 3 }] },
+    { ...take, questions: [{ ...take.questions[0], selected_answer_id: 999 }] },
+  ]) {
+    assert.throws(
+      () => parseTake(broken),
+      (error) => error.status === 502,
+    );
+  }
+});
+
+test('history validates pagination and parses only the signed-in users take summaries', async () => {
+  const api = createQuizApi(async (path) => {
+    assert.equal(path, '/takes?page=2');
+    return { data: [take], meta };
+  });
+  assert.equal((await api.history(2)).data[0].quiz.title, 'Chào hỏi');
+  await assert.rejects(
+    createQuizApi(async () => ({ data: [], meta: { current_page: 0 } })).history(),
+    (error) => error.status === 502,
+  );
+});
+
+test('route IDs reject missing, ambiguous, fractional and unsafe values', () => {
+  for (const value of [undefined, '', '0', '-1', '1.5', '1e2', '9007199254740993', 'abc'])
+    assert.equal(routeId(value), null);
+  assert.equal(routeId('19'), 19);
+  assert.equal(routeId(['19']), 19);
+});

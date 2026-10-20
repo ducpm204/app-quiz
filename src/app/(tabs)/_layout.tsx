@@ -1,0 +1,53 @@
+import { Tabs } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Txt } from '@/components/ui';
+import { font, useTheme } from '@/theme';
+
+export default function TabLayout() {
+  const { colors } = useTheme();
+  const insets = useSafeAreaInsets();
+  return (
+    <Tabs
+      initialRouteName="home"
+      screenOptions={{
+        headerShown: false,
+        tabBarActiveTintColor: colors.primary,
+        tabBarInactiveTintColor: colors.muted,
+        tabBarStyle: {
+          backgroundColor: colors.surface,
+          borderTopColor: colors.border,
+          height: 64 + insets.bottom,
+          paddingTop: 8,
+          paddingBottom: Math.max(insets.bottom, 8),
+        },
+        tabBarLabelStyle: {
+          fontFamily: font.bold,
+          fontSize: 11,
+          lineHeight: 16,
+        },
+      }}
+    >
+      <Tabs.Screen
+        name="home"
+        options={{
+          title: 'Khám phá',
+          tabBarIcon: ({ color }) => <Txt style={{ color, fontSize: 23 }}>学</Txt>,
+        }}
+      />
+      <Tabs.Screen
+        name="history"
+        options={{
+          title: 'Lịch sử',
+          tabBarIcon: ({ color }) => <Txt style={{ color, fontSize: 23 }}>记</Txt>,
+        }}
+      />
+      <Tabs.Screen
+        name="profile"
+        options={{
+          title: 'Tài khoản',
+          tabBarIcon: ({ color }) => <Txt style={{ color, fontSize: 23 }}>我</Txt>,
+        }}
+      />
+    </Tabs>
+  );
+}
