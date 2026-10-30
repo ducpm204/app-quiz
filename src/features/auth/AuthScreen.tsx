@@ -67,14 +67,16 @@ export function AuthScreen({ mode }: { mode: 'login' | 'register' }) {
         ← Quay lại
       </Link>
       <Brand />
-      <View className="flex-row items-center justify-between gap-3">
-        <View className="flex-1 gap-2">
-          <Txt variant="label" className="text-primary">
-            {registering ? 'BẮT ĐẦU HÀNH TRÌNH · 开始吧' : 'RẤT VUI GẶP LẠI BẠN · 欢迎回来'}
+      <View className="gap-2">
+        <Txt variant="label" className="text-primary">
+          {registering ? 'BẮT ĐẦU HỌC TIẾNG TRUNG' : 'RẤT VUI GẶP LẠI BẠN'}
+        </Txt>
+        <View className="flex-row items-center gap-3">
+          <Txt variant="title" className="min-w-0 flex-1">
+            {registering ? 'Chào bạn mới!' : 'Mình học tiếp nhé?'}
           </Txt>
-          <Txt variant="title">{registering ? 'Chào bạn mới!' : 'Mình học tiếp nhé?'}</Txt>
+          <Mascot happy={registering} size={72} />
         </View>
-        <Mascot happy={registering} size={96} />
       </View>
       {!registering && params.registered === '1' ? (
         <Notice success message="Tài khoản đã được tạo. Đăng nhập để bắt đầu nhé!" />
@@ -85,6 +87,17 @@ export function AuthScreen({ mode }: { mode: 'login' | 'register' }) {
         <Txt variant="small" className="text-muted">
           {registering ? 'Chỉ cần một chút thông tin để làm quen.' : 'Dùng tên đăng nhập bạn đã đăng ký.'}
         </Txt>
+        <Button title="Tiếp tục với Google" secondary disabled onPress={() => {}} />
+        <Txt variant="small" className="text-center text-muted">
+          Sắp ra mắt. Hiện bạn có thể dùng tên đăng nhập và mật khẩu.
+        </Txt>
+        <View className="flex-row items-center gap-3">
+          <View className="h-px flex-1 bg-border" />
+          <Txt variant="small" className="text-muted">
+            hoặc
+          </Txt>
+          <View className="h-px flex-1 bg-border" />
+        </View>
         <Field
           label="Tên đăng nhập"
           placeholder="Ví dụ: quizlearner"

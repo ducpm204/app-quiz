@@ -38,6 +38,29 @@ const take = {
 };
 const meta = { current_page: 1, last_page: 1, total: 1 };
 
+test('curriculum filters are encoded and 2026 supports the combined HSK7-9 level', async () => {
+  const api = createQuizApi(async (path) => {
+    const query = new URL(path, 'https://example.test').searchParams;
+    assert.equal(query.get('hsk_version'), '2026');
+    assert.equal(query.get('level'), 'HSK7-9');
+    return { data: [{ ...quiz, level: 'HSK7-9', hsk_version: '2026' }], meta };
+  });
+  const result = await api.list({ hsk_version: '2026', level: 'HSK7-9' });
+  assert.equal(result.data[0].hsk_version, '2026');
+  assert.equal(result.data[0].level, 'HSK7-9');
+  assert.equal(parseQuiz(quiz).hsk_version, '2.0');
+  for (const broken of [
+    { ...quiz, hsk_version: '2030' },
+    { ...quiz, level: 'HSK7-9' },
+    { ...quiz, level: 'HSK7-9', hsk_version: '2.0' },
+  ]) {
+    assert.throws(
+      () => parseQuiz(broken),
+      (error) => error.status === 502,
+    );
+  }
+});
+
 test('library filters are encoded and creation uses the agreed authenticated API contract', async () => {
   const calls = [];
   const api = createQuizApi(async (...args) => {
@@ -151,4 +174,32 @@ test('route IDs reject missing, ambiguous, fractional and unsafe values', () => 
     assert.equal(routeId(value), null);
   assert.equal(routeId('19'), 19);
   assert.equal(routeId(['19']), 19);
+});
+
+test('quiz API preserves nullable topics, validates their shape and forwards topic filters', async () => {
+  const topic = { id: 7, name: 'Travel', slug: 'travel' };
+  const api = createQuizApi(async (url) => {
+    const query = new URL(url, 'http://test.local').searchParams;
+    assert.equal(query.get('topic_id'), '7');
+    return { data: [{ ...quiz, topic }], meta };
+  });
+  assert.deepEqual((await api.list({ topic_id: 7 })).data[0].topic, topic);
+  assert.deepEqual(parseQuiz({ ...quiz, topic }).topic, topic);
+  assert.equal(parseQuiz({ ...quiz, topic: null }).topic, null);
+  assert.equal(parseQuiz(quiz).topic, null);
+  for (const topic of [
+    { id: 0, name: 'Travel', slug: 'travel' },
+    { id: 1, name: 12, slug: 'travel' },
+    [],
+    'travel',
+  ]) {
+    assert.throws(
+      () => parseQuiz({ ...quiz, topic }),
+      (error) => error.status === 502,
+    );
+  }
+  await assert.rejects(
+    () => api.list({ topic_id: 0 }),
+    (error) => error.status === 404,
+  );
 });

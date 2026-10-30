@@ -13,7 +13,9 @@ export default function WelcomeScreen() {
           </Txt>
         </View>
         <Mascot happy size={210} />
-        <Txt className="font-body-bold text-[23px] leading-[34px] text-primary">Luyện chữ Hán và pinyin</Txt>
+        <Txt className="text-center font-body-bold text-[23px] leading-[34px] text-primary">
+          Cùng học tiếng Trung mỗi ngày
+        </Txt>
         <Txt variant="small" className="text-muted">
           Thử vài câu để ôn lại từ vựng.
         </Txt>
@@ -21,7 +23,7 @@ export default function WelcomeScreen() {
       <View className="gap-5">
         <Txt variant="title">Một khởi đầu nhỏ.{'\n'}Một bước tiến mới.</Txt>
         <Txt className="text-muted">
-          Chọn bài theo trình độ HSK và luyện tập theo nhịp của bạn.
+          Luyện chữ Hán và phiên âm pinyin theo HSK 1–6, với hướng dẫn bằng tiếng Việt.
         </Txt>
       </View>
       <Card className="flex-row items-center p-[18px]">

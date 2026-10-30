@@ -78,8 +78,8 @@ export default function HistoryScreen() {
       ) : (
         <Card>
           <Txt variant="heading">Chưa có lượt luyện tập</Txt>
-          <Txt className="text-muted">Chọn một quiz trong thư viện để bắt đầu hành trình.</Txt>
-          <Button title="Khám phá quiz" onPress={() => router.navigate('/home')} />
+          <Txt className="text-muted">Chọn một bài luyện tiếng Trung trong thư viện để bắt đầu.</Txt>
+          <Button title="Khám phá bài luyện" onPress={() => router.navigate('/home')} />
         </Card>
       )}
     </Screen>

@@ -16,7 +16,7 @@ export default function TabLayout() {
         tabBarStyle: {
           backgroundColor: colors.surface,
           borderTopColor: colors.border,
-          height: 64 + insets.bottom,
+          height: 72 + insets.bottom,
           paddingTop: 8,
           paddingBottom: Math.max(insets.bottom, 8),
         },
@@ -24,6 +24,7 @@ export default function TabLayout() {
           fontFamily: font.bold,
           fontSize: 11,
           lineHeight: 16,
+          flexShrink: 0,
         },
       }}
     >

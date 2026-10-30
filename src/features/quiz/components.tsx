@@ -1,7 +1,13 @@
 import { ActivityIndicator, Pressable, View } from 'react-native';
 import { router } from 'expo-router';
 import { Button, Card, Notice, Txt } from '@/components/ui';
-import { HSK_LEVELS, type HskLevel, type QuizSummary } from '@/services/api';
+import {
+  HSK_LEVELS,
+  HSK_2026_LEVELS,
+  type HskLevel,
+  type HskVersion,
+  type QuizSummary,
+} from '@/services/api';
 import { useTheme } from '@/theme';
 
 export function LoadingQuiz() {
@@ -21,10 +27,18 @@ export function QuizError({ error, retry }: { error: unknown; retry: () => void 
     </View>
   );
 }
-export function LevelFilter({ value, onChange }: { value?: HskLevel; onChange: (level?: HskLevel) => void }) {
+export function LevelFilter({
+  value,
+  version = '2.0',
+  onChange,
+}: {
+  value?: HskLevel;
+  version?: HskVersion;
+  onChange: (level?: HskLevel) => void;
+}) {
   return (
     <View className="flex-row flex-wrap gap-2">
-      {[undefined, ...HSK_LEVELS].map((level) => (
+      {[undefined, ...(version === '2026' ? HSK_2026_LEVELS : HSK_LEVELS)].map((level) => (
         <Pressable
           key={level ?? 'all'}
           accessibilityRole="button"
@@ -49,7 +63,7 @@ export function QuizCard({ quiz }: { quiz: QuizSummary }) {
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`Mở quiz ${quiz.title}`}
+      accessibilityLabel={`Mở bài luyện ${quiz.title}`}
       onPress={() => router.push({ pathname: '/quiz/[id]', params: { id: String(quiz.id) } })}
       className="active:opacity-80"
     >
@@ -60,7 +74,8 @@ export function QuizCard({ quiz }: { quiz: QuizSummary }) {
           </View>
           <View className="min-w-0 flex-1 gap-1">
             <Txt variant="label" className="text-primary">
-              {quiz.level ?? 'TỰ DO'} · {quiz.questions_count} CÂU
+              {quiz.level ?? 'TỰ DO'} · {quiz.hsk_version === '2026' ? '2026 · ' : ''}
+              {quiz.questions_count} CÂU
             </Txt>
             <Txt variant="heading">{quiz.title}</Txt>
           </View>

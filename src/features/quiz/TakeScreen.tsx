@@ -65,7 +65,7 @@ export default function TakeScreen({ id }: { id: number }) {
   const question = take.questions[current];
   const answered = take.questions.filter((q) => q.selected_answer_id !== null).length;
   return (
-    <Screen>
+    <Screen key={question.id}>
       <Button
         title="← Lưu lại và về thư viện"
         secondary

@@ -77,7 +77,7 @@ export function Brand() {
       </Txt>
       <View className="ml-auto rounded-pill bg-jade-soft px-2.5 py-[5px]">
         <Txt variant="label" className="text-jade">
-          中文练习
+          HỌC TIẾNG TRUNG
         </Txt>
       </View>
     </View>

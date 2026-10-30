@@ -55,7 +55,7 @@ export default function ProfileScreen() {
         <Txt variant="heading">{user?.first_name || user?.user_name}</Txt>
         <View className="rounded-md bg-jade-soft px-3.5 py-[7px]">
           <Txt variant="label" className="text-jade">
-            ĐÃ ĐĂNG NHẬP · 欢迎你
+            CHÀO MỪNG BẠN TRỞ LẠI
           </Txt>
         </View>
         <Txt variant="small" className="text-muted">
@@ -94,7 +94,7 @@ export default function ProfileScreen() {
         }}
       />
       <Txt variant="small" className="text-center text-muted">
-        Hẹn gặp lại bạn trong buổi học tiếp theo. 再见!
+        Hẹn gặp lại bạn trong buổi học tiếng Trung tiếp theo!
       </Txt>
     </Screen>
   );

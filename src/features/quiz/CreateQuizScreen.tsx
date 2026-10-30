@@ -47,7 +47,7 @@ export function CreateQuizScreen() {
   usePreventRemove((dirty || busy) && !create.isSuccess, ({ data }) => {
     if (busy) return;
     setConfirmation({
-      title: 'Rời trình tạo quiz?',
+      title: 'Rời trình tạo bài luyện?',
       message: 'Nội dung chưa tạo sẽ bị mất. Bạn có thể ở lại để hoàn tất.',
       run: () => navigation.dispatch(data.action),
     });
@@ -110,17 +110,17 @@ export function CreateQuizScreen() {
       if (caught instanceof ApiError) {
         setError(caught.message);
         setFields(caught.fields);
-      } else setError('Không thể tạo quiz. Nội dung vẫn ở đây, hãy thử lại.');
+      } else setError('Không thể tạo bài luyện. Nội dung vẫn ở đây, hãy thử lại.');
     } finally {
       submitting.current = false;
     }
   }
 
   return (
-    <Screen>
+    <Screen key={`${step}-${active}`}>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel="Rời trình tạo quiz"
+        accessibilityLabel="Rời trình tạo bài luyện"
         disabled={busy}
         onPress={() => (router.canGoBack() ? router.back() : router.replace('/(tabs)/home'))}
         className="min-h-11 justify-center"
@@ -130,10 +130,12 @@ export function CreateQuizScreen() {
       <Brand />
       <View className="gap-2">
         <Txt variant="label" className="text-primary">
-          GÓC SÁNG TẠO · 创建练习
+          TỰ SOẠN BÀI LUYỆN TIẾNG TRUNG
         </Txt>
-        <Txt variant="title">Tạo quiz của bạn</Txt>
-        <Txt className="text-muted">Một ý tưởng nhỏ, một bài luyện tập mới.</Txt>
+        <Txt variant="title">Tạo bài luyện của bạn</Txt>
+        <Txt className="text-muted">
+          Ưu tiên câu hỏi và đáp án bằng tiếng Trung; dùng tiếng Việt để hướng dẫn người học.
+        </Txt>
       </View>
       <View className="flex-row gap-2">
         {(['details', 'questions', 'review'] as const).map((value, i) => (
@@ -161,7 +163,7 @@ export function CreateQuizScreen() {
         <Card>
           <Txt variant="heading">Bắt đầu từ chủ đề</Txt>
           <Field
-            label="Tên quiz"
+            label="Tên bài luyện"
             placeholder="Ví dụ: Từ vựng giao tiếp HSK 1"
             value={draft.title}
             maxLength={75}
@@ -186,7 +188,7 @@ export function CreateQuizScreen() {
             }}
           />
           <Txt variant="label" className="text-muted">
-            Trình độ
+            Trình độ HSK 2.0
           </Txt>
           <View className="flex-row flex-wrap gap-2">
             {[undefined, ...HSK_LEVELS].map((level) => (
@@ -281,7 +283,7 @@ export function CreateQuizScreen() {
             </View>
             <Field
               label={`Nội dung câu ${active + 1}`}
-              placeholder="Nhập câu hỏi tiếng Trung hoặc tiếng Việt"
+              placeholder="Ví dụ: Chọn pinyin đúng của 学习."
               multiline
               value={question.content}
               maxLength={2000}
@@ -290,7 +292,7 @@ export function CreateQuizScreen() {
               onChangeText={(content) => updateQuestion({ content })}
             />
             <Txt variant="small" className="text-muted">
-              Điền 2–4 đáp án và chọn một đáp án đúng.
+              Điền 2–4 đáp án bằng chữ Hán hoặc pinyin, rồi chọn một đáp án đúng.
             </Txt>
             <View accessibilityRole="radiogroup" accessibilityLabel="Chọn đáp án đúng" className="gap-4">
               {question.answers.map((answer, i) => (
@@ -363,7 +365,7 @@ export function CreateQuizScreen() {
               setActive(draft.questions.length);
             }}
           />
-          <Button title="Xem lại quiz →" disabled={busy} onPress={review} />
+          <Button title="Xem lại bài luyện →" disabled={busy} onPress={review} />
         </>
       ) : (
         <>
@@ -374,7 +376,7 @@ export function CreateQuizScreen() {
             <Txt variant="heading">{draft.title.trim()}</Txt>
             {draft.summary.trim() ? <Txt className="text-muted">{draft.summary.trim()}</Txt> : null}
             <Txt variant="small" className="text-muted">
-              Quiz sau khi tạo sẽ xuất hiện trong thư viện để mọi người luyện tập. Mỗi câu có một đáp án đúng.
+              Bài sau khi tạo sẽ xuất hiện trong thư viện để mọi người luyện tập. Mỗi câu có một đáp án đúng.
             </Txt>
           </Card>
           {draft.questions.map((q, i) => (
@@ -400,7 +402,7 @@ export function CreateQuizScreen() {
             </Card>
           ))}
           <Button
-            title="Tạo quiz"
+            title="Tạo bài luyện"
             loading={busy}
             onPress={() => {
               void publish();

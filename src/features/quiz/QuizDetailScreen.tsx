@@ -29,7 +29,8 @@ export default function QuizDetailScreen({ id }: { id: number }) {
           <Card className="items-center bg-jade-soft py-10">
             <Txt className="text-[72px] leading-[88px] text-jade">问</Txt>
             <Txt variant="label" className="text-jade">
-              {quiz.level ?? 'KIẾN THỨC TỰ DO'} · 中文 QUIZ
+              {quiz.level ?? 'KHÔNG PHÂN CẤP'} · {quiz.hsk_version === '2026' ? 'HSK 2026' : 'HSK 2.0'} ·
+              TIẾNG TRUNG
             </Txt>
           </Card>
           <View className="gap-3">

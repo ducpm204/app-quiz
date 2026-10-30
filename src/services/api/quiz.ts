@@ -1,8 +1,9 @@
 import { ApiError } from './errors.ts';
 import {
-  HSK_LEVELS,
+  HSK_2026_LEVELS,
   type CreateQuizInput,
   type HskLevel,
+  type HskVersion,
   type Page,
   type QuizDetail,
   type QuizSummary,
@@ -28,16 +29,21 @@ function id(value: number) {
 }
 function quiz(value: unknown): QuizSummary {
   const v = object(value),
-    host = object(v.host);
+    host = object(v.host),
+    topic = v.topic == null ? null : object(v.topic);
   if (
     !integer(v.id, 1) ||
     typeof v.title !== 'string' ||
     !textOrNull(v.summary) ||
     !integer(host.id, 1) ||
     typeof host.user_name !== 'string' ||
+    (topic !== null &&
+      (!integer(topic.id, 1) || typeof topic.name !== 'string' || typeof topic.slug !== 'string')) ||
     !integer(v.questions_count, 1) ||
     !integer(v.score) ||
-    (v.level !== null && !HSK_LEVELS.includes(v.level as HskLevel))
+    (v.level !== null && !HSK_2026_LEVELS.includes(v.level as HskLevel)) ||
+    (v.hsk_version !== undefined && v.hsk_version !== '2.0' && v.hsk_version !== '2026') ||
+    (v.level === 'HSK7-9' && v.hsk_version !== '2026')
   )
     invalid();
   return {
@@ -45,9 +51,11 @@ function quiz(value: unknown): QuizSummary {
     title: v.title,
     summary: v.summary,
     host,
+    topic: topic === null ? null : { id: topic.id, name: topic.name, slug: topic.slug },
     questions_count: v.questions_count,
     score: v.score,
     level: v.level,
+    hsk_version: v.hsk_version ?? '2.0',
   } as QuizSummary;
 }
 function questions(value: unknown) {
@@ -150,10 +158,21 @@ function page<T>(value: Record<string, unknown>, parse: (v: unknown) => T): Page
 
 export function createQuizApi(request: Request) {
   return {
-    async list(filters: { q?: string; level?: HskLevel; mine?: boolean; page?: number } = {}) {
+    async list(
+      filters: {
+        q?: string;
+        level?: HskLevel;
+        hsk_version?: HskVersion;
+        topic_id?: number;
+        mine?: boolean;
+        page?: number;
+      } = {},
+    ) {
       const query = new URLSearchParams();
       if (filters.q?.trim()) query.set('q', filters.q.trim());
       if (filters.level) query.set('level', filters.level);
+      if (filters.hsk_version) query.set('hsk_version', filters.hsk_version);
+      if (filters.topic_id !== undefined) query.set('topic_id', String(id(filters.topic_id)));
       if (filters.mine) query.set('mine', '1');
       query.set('page', String(filters.page ?? 1));
       return page(await request(`/quizzes?${query}`), quiz);
