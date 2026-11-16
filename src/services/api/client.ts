@@ -11,7 +11,7 @@ export type User = {
   first_name: string | null;
   last_name: string | null;
   mobile: string | null;
-  registered_at: string | null;
+  created_at: string | null;
 };
 
 export type Credentials = { user_name: string; password: string };
@@ -46,7 +46,7 @@ function parseUser(value: unknown): User {
     first_name: nullable('first_name'),
     last_name: nullable('last_name'),
     mobile: nullable('mobile'),
-    registered_at: nullable('registered_at'),
+    created_at: nullable('created_at'),
   };
 }
 

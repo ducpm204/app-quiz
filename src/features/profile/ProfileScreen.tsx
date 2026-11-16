@@ -79,7 +79,10 @@ export default function ProfileScreen() {
         <ProfileRow label="Họ và tên" value={[user?.first_name, user?.last_name].filter(Boolean).join(' ')} />
         <ProfileRow label="Email" value={user?.email} />
         <ProfileRow label="Số điện thoại" value={user?.mobile} />
-        <ProfileRow label="Ngày tham gia" value={user?.registered_at} />
+        <ProfileRow
+          label="Ngày tham gia"
+          value={user?.created_at}
+        />
       </Card>
       <Button
         title="Cập nhật hồ sơ từ máy chủ"

@@ -123,7 +123,9 @@ test('legacy unauthenticated response refreshes at /refresh and retries profile'
     assert.equal(headers.Authorization, 'Bearer rotated');
     return json({ data: { user: { ...user, first_name: 'Hana' } } });
   });
-  assert.equal((await fixture.api.profile()).first_name, 'Hana');
+  const profile = await fixture.api.profile();
+  assert.equal(profile.first_name, 'Hana');
+  assert.equal(profile.created_at);
   assert.equal(fixture.token(), 'rotated');
   assert.deepEqual(
     fixture.calls.map((call) => call.path),
