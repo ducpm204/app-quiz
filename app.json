@@ -40,9 +40,9 @@
       "bundler": "metro",
       "output": "static",
       "favicon": "./assets/images/favicon.png",
-      "title": "Quiz ZH - Luyện tiếng Trung theo HSK",
+      "title": "Quiz ZH - Học tiếng Trung cùng Ming và Lan",
       "meta": {
-        "description": "Luyện chữ Hán và pinyin theo HSK.",
+        "description": "Học và luyện tập tiếng Trung cùng Ming và Lan.",
         "keywords": "tiếng Trung, HSK, 中文, quiz"
       }
     },
@@ -80,7 +80,7 @@
     },
     "backgroundColor": "#FBF7F0",
     "primaryColor": "#C8102E",
-    "description": "Quiz ZH - Bài luyện chữ Hán và pinyin theo HSK.",
+    "description": "Quiz ZH - Cùng Ming và Lan học và luyện tập tiếng Trung mỗi ngày.",
     "extra": {
       "router": {
         "origin": false

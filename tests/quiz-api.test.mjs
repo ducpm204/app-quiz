@@ -38,16 +38,53 @@ const take = {
 };
 const meta = { current_page: 1, last_page: 1, total: 1 };
 
-test('curriculum filters are encoded and 2026 supports the combined HSK7-9 level', async () => {
+test('common quizzes accept a null host while malformed or missing hosts are rejected', async () => {
+  const common = { ...quiz, host: null };
+  assert.equal(parseQuiz(common).host, null);
+  const api = createQuizApi(async () => ({ data: [common], meta }));
+  assert.equal((await api.list()).data[0].host, null);
+  for (const host of [undefined, {}, [], 'system', { id: 0, user_name: 'system' }, { id: 1 }]) {
+    assert.throws(
+      () => parseQuiz({ ...quiz, host }),
+      (error) => error.status === 502,
+    );
+  }
+});
+
+test('topic catalog is loaded from the API and malformed catalogs are rejected', async () => {
+  const topic = { id: 2, name: 'Travel', slug: 'travel' };
+  const api = createQuizApi(async (path) => {
+    assert.equal(path, '/topics');
+    return { data: [topic] };
+  });
+  assert.deepEqual(await api.topics(), [topic]);
+  assert.deepEqual(await createQuizApi(async () => ({ data: [] })).topics(), []);
+  for (const data of [null, {}, [null], [{ ...topic, id: 0 }], [{ ...topic, name: null }], [topic, topic]]) {
+    await assert.rejects(createQuizApi(async () => ({ data })).topics(), (error) => error.status === 502);
+  }
+});
+
+test('common quiz filter is sent to the server instead of filtering a single page locally', async () => {
+  const api = createQuizApi(async (path) => {
+    const query = new URL(path, 'https://example.test').searchParams;
+    assert.equal(query.get('common'), '1');
+    assert.equal(query.get('topic_id'), '2');
+    assert.equal(query.has('mine'), false);
+    return { data: [{ ...quiz, host: null }], meta };
+  });
+  assert.equal((await api.list({ common: true, topic_id: 2 })).data[0].host, null);
+});
+
+test('curriculum filters are encoded and 2026 supports the app introduction level', async () => {
   const api = createQuizApi(async (path) => {
     const query = new URL(path, 'https://example.test').searchParams;
     assert.equal(query.get('hsk_version'), '2026');
-    assert.equal(query.get('level'), 'HSK7-9');
-    return { data: [{ ...quiz, level: 'HSK7-9', hsk_version: '2026' }], meta };
+    assert.equal(query.get('level'), 'HSK0');
+    return { data: [{ ...quiz, level: 'HSK0', hsk_version: '2026' }], meta };
   });
-  const result = await api.list({ hsk_version: '2026', level: 'HSK7-9' });
+  const result = await api.list({ hsk_version: '2026', level: 'HSK0' });
   assert.equal(result.data[0].hsk_version, '2026');
-  assert.equal(result.data[0].level, 'HSK7-9');
+  assert.equal(result.data[0].level, 'HSK0');
   assert.equal(parseQuiz(quiz).hsk_version, '2.0');
   for (const broken of [
     { ...quiz, hsk_version: '2030' },

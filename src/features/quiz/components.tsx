@@ -51,7 +51,7 @@ export function LevelFilter({
           }
         >
           <Txt variant="label" className={level === value ? 'text-primary' : 'text-muted'}>
-            {level ?? 'Tất cả'}
+            {level === 'HSK0' ? 'Cấp 0 · Nhập môn' : (level ?? 'Tất cả')}
           </Txt>
         </Pressable>
       ))}
@@ -78,6 +78,11 @@ export function QuizCard({ quiz }: { quiz: QuizSummary }) {
               {quiz.questions_count} CÂU
             </Txt>
             <Txt variant="heading">{quiz.title}</Txt>
+            {quiz.topic ? (
+              <Txt variant="small" className="text-muted">
+                {quiz.topic.name}
+              </Txt>
+            ) : null}
           </View>
         </View>
         {quiz.summary ? (
@@ -87,7 +92,7 @@ export function QuizCard({ quiz }: { quiz: QuizSummary }) {
         ) : null}
         <View className="flex-row items-center justify-between gap-3 border-t border-border pt-3">
           <Txt variant="small" className="flex-1 text-muted">
-            Bởi {quiz.host.user_name}
+            {quiz.host ? `Bởi ${quiz.host.user_name}` : 'Quiz mặc định'}
           </Txt>
           <Txt variant="label" className="text-primary">
             Luyện ngay →

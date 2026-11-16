@@ -7,6 +7,7 @@ import {
   type Page,
   type QuizDetail,
   type QuizSummary,
+  type QuizTopic,
   type TakeDetail,
   type TakeSummary,
 } from './quiz-types.ts';
@@ -29,21 +30,19 @@ function id(value: number) {
 }
 function quiz(value: unknown): QuizSummary {
   const v = object(value),
-    host = object(v.host),
+    host = v.host === null ? null : object(v.host),
     topic = v.topic == null ? null : object(v.topic);
   if (
     !integer(v.id, 1) ||
     typeof v.title !== 'string' ||
     !textOrNull(v.summary) ||
-    !integer(host.id, 1) ||
-    typeof host.user_name !== 'string' ||
+    (host !== null && (!integer(host.id, 1) || typeof host.user_name !== 'string')) ||
     (topic !== null &&
       (!integer(topic.id, 1) || typeof topic.name !== 'string' || typeof topic.slug !== 'string')) ||
     !integer(v.questions_count, 1) ||
     !integer(v.score) ||
     (v.level !== null && !HSK_2026_LEVELS.includes(v.level as HskLevel)) ||
-    (v.hsk_version !== undefined && v.hsk_version !== '2.0' && v.hsk_version !== '2026') ||
-    (v.level === 'HSK7-9' && v.hsk_version !== '2026')
+    (v.hsk_version !== undefined && v.hsk_version !== '2.0' && v.hsk_version !== '2026')
   )
     invalid();
   return {
@@ -158,6 +157,18 @@ function page<T>(value: Record<string, unknown>, parse: (v: unknown) => T): Page
 
 export function createQuizApi(request: Request) {
   return {
+    async topics(): Promise<QuizTopic[]> {
+      const { data } = await request('/topics');
+      if (!Array.isArray(data)) invalid();
+      const topics = data.map((item) => {
+        const topic = object(item);
+        if (!integer(topic.id, 1) || typeof topic.name !== 'string' || typeof topic.slug !== 'string')
+          invalid();
+        return { id: topic.id, name: topic.name, slug: topic.slug } as QuizTopic;
+      });
+      if (new Set(topics.map((topic) => topic.id)).size !== topics.length) invalid();
+      return topics;
+    },
     async list(
       filters: {
         q?: string;
@@ -165,6 +176,7 @@ export function createQuizApi(request: Request) {
         hsk_version?: HskVersion;
         topic_id?: number;
         mine?: boolean;
+        common?: boolean;
         page?: number;
       } = {},
     ) {
@@ -174,6 +186,7 @@ export function createQuizApi(request: Request) {
       if (filters.hsk_version) query.set('hsk_version', filters.hsk_version);
       if (filters.topic_id !== undefined) query.set('topic_id', String(id(filters.topic_id)));
       if (filters.mine) query.set('mine', '1');
+      if (filters.common) query.set('common', '1');
       query.set('page', String(filters.page ?? 1));
       return page(await request(`/quizzes?${query}`), quiz);
     },

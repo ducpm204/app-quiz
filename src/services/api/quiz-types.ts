@@ -1,5 +1,5 @@
-export const HSK_LEVELS = ['HSK1', 'HSK2', 'HSK3', 'HSK4', 'HSK5', 'HSK6'] as const;
-export const HSK_2026_LEVELS = [...HSK_LEVELS, 'HSK7-9'] as const;
+export const HSK_LEVELS = ['HSK0', 'HSK1', 'HSK2', 'HSK3', 'HSK4', 'HSK5', 'HSK6'] as const;
+export const HSK_2026_LEVELS = HSK_LEVELS;
 export type HskLevel = (typeof HSK_2026_LEVELS)[number];
 export type HskVersion = '2.0' | '2026';
 export type QuizTopic = { id: number; name: string; slug: string };
@@ -9,7 +9,7 @@ export type QuizSummary = {
   summary: string | null;
   level: HskLevel | null;
   hsk_version: HskVersion;
-  host: { id: number; user_name: string };
+  host: { id: number; user_name: string } | null;
   topic: QuizTopic | null;
   questions_count: number;
   score: number;

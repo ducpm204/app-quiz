@@ -5,6 +5,7 @@ import { Brand, Button, Card, Mascot, Notice, Screen, Txt } from '@/components/u
 import { ApiError } from '@/services/api';
 import { useSession } from '@/store/session';
 import { useTheme } from '@/theme';
+import { CompanionPicker } from '@/features/auth/CompanionPicker';
 
 export default function ProfileScreen() {
   const { user, refreshProfile, signOut } = useSession();
@@ -61,6 +62,10 @@ export default function ProfileScreen() {
         <Txt variant="small" className="text-muted">
           {user?.email || 'Chưa có email'}
         </Txt>
+      </Card>
+      <Card>
+        <Txt variant="heading">Bạn đồng hành của mình</Txt>
+        <CompanionPicker />
       </Card>
       {error ? <Notice message={error} /> : null}
       <View className="flex-row items-center justify-between gap-3">

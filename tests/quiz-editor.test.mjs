@@ -39,6 +39,16 @@ test('creation payload trims content, keeps answer order and excludes editor key
   assert.equal('summary' in quizPayload(draft), false);
   assert.equal('level' in quizPayload(draft), false);
 });
+
+test('creation keeps the chosen topic and rejects invalid topic IDs', () => {
+  const draft = { ...valid(), topic_id: 3 };
+  assert.equal(quizPayload(draft).topic_id, 3);
+  for (const topic_id of [0, -1, 1.5, '3']) {
+    assert.ok(validateQuiz({ ...draft, topic_id }).topic_id);
+    assert.throws(() => quizPayload({ ...draft, topic_id }));
+  }
+  assert.equal('topic_id' in quizPayload({ ...draft, topic_id: null }), false);
+});
 test('incomplete questions cannot be published and identify exact input', () => {
   const draft = valid();
   draft.questions.push(newQuestion(8));

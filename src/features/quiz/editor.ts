@@ -10,6 +10,7 @@ export type QuizDraft = {
   title: string;
   summary: string;
   level: HskLevel | undefined;
+  topic_id?: number | null;
   questions: DraftQuestion[];
 };
 
@@ -38,6 +39,8 @@ export function validateQuiz(draft: QuizDraft): Record<string, string> {
   if (length(draft.summary) > 75 || new TextEncoder().encode(draft.summary.trim()).length > 255)
     errors.summary = 'Mô tả tối đa 75 ký tự và 255 byte UTF-8.';
   if (draft.level && !/^HSK[1-6]$/.test(draft.level)) errors.level = 'Chọn trình độ HSK 1–6.';
+  if (draft.topic_id != null && (!Number.isSafeInteger(draft.topic_id) || draft.topic_id < 1))
+    errors.topic_id = 'Chọn chủ đề hợp lệ.';
   if (draft.questions.length < 1 || draft.questions.length > 30)
     errors.questions = 'Quiz cần từ 1 đến 30 câu hỏi.';
   draft.questions.forEach((question, i) => {
@@ -70,6 +73,7 @@ export function quizPayload(draft: QuizDraft): CreateQuizInput {
     title: draft.title.trim(),
     ...(draft.summary.trim() ? { summary: draft.summary.trim() } : {}),
     ...(draft.level ? { level: draft.level } : {}),
+    ...(draft.topic_id != null ? { topic_id: draft.topic_id } : {}),
     questions: draft.questions.map((question) => ({
       content: question.content.trim(),
       answers: question.answers.map((content) => ({ content: content.trim() })),

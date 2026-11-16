@@ -1,14 +1,13 @@
-import { useQuery } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { Brand, Button, Card, Screen, Txt } from '@/components/ui';
-import { quizApi } from '@/services/api';
+import { useTakeHistory } from './hooks';
 import { LoadingQuiz, QuizError } from './components';
 
 export default function HistoryScreen() {
   const [page, setPage] = useState(1);
-  const result = useQuery({ queryKey: ['takes', page], queryFn: () => quizApi.history(page) });
+  const result = useTakeHistory(page);
   return (
     <Screen>
       <Brand />

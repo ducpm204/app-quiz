@@ -1,46 +1,20 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { router } from 'expo-router';
+import { usePreventRemove } from 'expo-router/react-navigation';
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { Button, Card, Mascot, Notice, Screen, Txt } from '@/components/ui';
-import { quizApi, type TakeDetail } from '@/services/api';
+import type { TakeDetail } from '@/services/api';
 import { LoadingQuiz, QuizError } from './components';
 import { questionOutcome, reviewQuestions, type ReviewFilter } from './review';
+import { useTake } from './hooks';
 
 export default function TakeScreen({ id }: { id: number }) {
-  const client = useQueryClient();
-  const key = ['take', id];
-  const result = useQuery({ queryKey: key, queryFn: () => quizApi.take(id) });
+  const { result, answer, finish } = useTake(id);
   const [index, setIndex] = useState(0);
-  const answer = useMutation({
-    mutationFn: ({ questionId, answerId }: { questionId: number; answerId: number }) =>
-      quizApi.answer(id, questionId, answerId),
-    onMutate: () => client.cancelQueries({ queryKey: ['take', id] }),
-    onSuccess: (_data, input) => {
-      client.setQueryData<TakeDetail>(['take', id], (old) => {
-        if (!old) return old;
-        const questions = old.questions.map((q) =>
-          q.id === input.questionId ? { ...q, selected_answer_id: input.answerId } : q,
-        );
-        return {
-          ...old,
-          questions,
-          answered_count: questions.filter((q) => q.selected_answer_id !== null).length,
-        };
-      });
-      void client.invalidateQueries({ queryKey: ['takes'] });
-    },
-  });
-  const finish = useMutation({
-    mutationFn: () => quizApi.finish(id),
-    onMutate: () => client.cancelQueries({ queryKey: ['take', id] }),
-    onSuccess: (take) => {
-      client.setQueryData(['take', id], take);
-      void client.invalidateQueries({ queryKey: ['takes'] });
-    },
-  });
+  const [confirmFinish, setConfirmFinish] = useState(false);
   const take = result.data;
   const busy = answer.isPending || finish.isPending;
+  usePreventRemove(busy, () => {});
   if (result.isPending)
     return (
       <Screen>
@@ -201,10 +175,28 @@ export default function TakeScreen({ id }: { id: number }) {
       {finish.error ? <Notice message={finish.error.message} /> : null}
       <Button
         title={`Nộp bài · ${answered}/${take.total_questions} câu`}
-        disabled={answered !== take.total_questions || answer.isPending}
+        disabled={answered !== take.total_questions || busy}
         loading={finish.isPending}
-        onPress={() => finish.mutate()}
+        onPress={() => setConfirmFinish(true)}
       />
+      {confirmFinish ? (
+        <Card>
+          <Txt variant="heading">Nộp bài luyện tập?</Txt>
+          <Txt className="text-muted">
+            Sau khi nộp, bạn có thể xem đáp án đúng nhưng không thể sửa lựa chọn.
+          </Txt>
+          <Button
+            title="Xác nhận nộp bài"
+            loading={finish.isPending}
+            disabled={busy}
+            onPress={() => {
+              setConfirmFinish(false);
+              finish.mutate();
+            }}
+          />
+          <Button title="Kiểm tra lại" secondary disabled={busy} onPress={() => setConfirmFinish(false)} />
+        </Card>
+      ) : null}
       {answered < take.total_questions ? (
         <Txt variant="small" className="text-center text-muted">
           Hoàn thành các câu còn lại để xem điểm và đáp án đúng.

@@ -1,24 +1,28 @@
-import { useQuery } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { Brand, Button, Card, Field, Mascot, Screen, Txt } from '@/components/ui';
-import { quizApi, type HskLevel, type HskVersion } from '@/services/api';
+import type { HskLevel, HskVersion } from '@/services/api';
 import { useSession } from '@/store/session';
+import { useCompanion } from '@/store/companion';
+import { COMPANION_NAMES } from '@/services/companion';
 import { LevelFilter, LoadingQuiz, QuizCard, QuizError } from '@/features/quiz/components';
+import TopicPicker from '@/features/quiz/TopicPicker';
+import { useQuizzes } from '@/features/quiz/hooks';
 
 export default function HomeScreen() {
   const { user } = useSession();
+  const { companion } = useCompanion();
   const [search, setSearch] = useState('');
   const [q, setQuery] = useState('');
-  const [level, setLevel] = useState<HskLevel>();
+  const [level, setLevel] = useState<HskLevel | undefined>('HSK0');
   const [version, setVersion] = useState<HskVersion>('2026');
-  const [mine, setMine] = useState(false);
+  const [source, setSource] = useState<'all' | 'common' | 'mine'>('all');
+  const mine = source === 'mine';
+  const common = source === 'common';
+  const [topicId, setTopicId] = useState<number>();
   const [page, setPage] = useState(1);
-  const result = useQuery({
-    queryKey: ['quizzes', { q, level, hsk_version: version, mine, page }],
-    queryFn: () => quizApi.list({ q, level, hsk_version: version, mine, page }),
-  });
+  const result = useQuizzes({ q, level, hsk_version: version, mine, common, topic_id: topicId, page });
   function searchNow() {
     setQuery(search.trim());
     setPage(1);
@@ -39,7 +43,7 @@ export default function HomeScreen() {
         <View className="flex-row items-center gap-2">
           <View className="flex-1 gap-2">
             <Txt variant="heading" className="text-primary">
-              Tự tạo bài luyện tiếng Trung
+              {COMPANION_NAMES[companion ?? 'ming']} học cùng bạn
             </Txt>
             <Txt variant="small" className="text-muted">
               Soạn câu hỏi bằng tiếng Trung, thêm hướng dẫn tiếng Việt để cùng nhau luyện tập.
@@ -50,6 +54,13 @@ export default function HomeScreen() {
         <Button title="＋ Tạo bài luyện tập" onPress={() => router.push('/quiz/create')} />
       </Card>
       <View className="gap-3">
+        <TopicPicker
+          value={topicId}
+          onChange={(value) => {
+            setTopicId(value);
+            setPage(1);
+          }}
+        />
         <Field
           label="Tìm bài luyện tiếng Trung"
           placeholder="Nhập tên bài luyện tập…"
@@ -94,27 +105,31 @@ export default function HomeScreen() {
         <Txt variant="small" className="text-muted">
           {version === '2.0'
             ? 'HSK 2.0 có 6 cấp độ. Số từ lũy kế: 150 · 300 · 600 · 1.200 · 2.500 · 5.000. Mỗi cấp bao gồm từ của các cấp trước.'
-            : 'Bộ 2026 có 10.057 mục được nguồn dữ liệu gắn nhãn, gồm cấp 1–6 và nhóm 7–9. Đây là phạm vi của nguồn, chưa phải toàn bộ đề cương chính thức. Bài luyện chỉ tập trung vào chữ Hán và pinyin.'}
+            : 'Bắt đầu với cấp 0 nhập môn, rồi luyện HSK1–6. Cấp 0 là bộ từ cơ bản riêng của app, không phải cấp HSK chính thức. Bài luyện tập trung vào chữ Hán và pinyin.'}
         </Txt>
       </View>
       <View className="flex-row gap-2">
-        {[false, true].map((own) => (
+        {(['all', 'common', 'mine'] as const).map((value) => (
           <Pressable
-            key={String(own)}
+            key={value}
             accessibilityRole="button"
-            accessibilityState={{ selected: mine === own }}
-            aria-pressed={mine === own}
+            accessibilityState={{ selected: source === value }}
+            aria-pressed={source === value}
             onPress={() => {
-              setMine(own);
+              setSource(value);
+              if (value === 'mine') {
+                setVersion('2.0');
+                setLevel(undefined);
+              }
               setPage(1);
             }}
             className={
               'min-h-12 flex-1 items-center justify-center rounded-base border ' +
-              (own === mine ? 'border-jade bg-jade-soft' : 'border-border bg-surface')
+              (value === source ? 'border-jade bg-jade-soft' : 'border-border bg-surface')
             }
           >
-            <Txt variant="label" className={own === mine ? 'text-jade' : 'text-muted'}>
-              {own ? 'Bài của tôi' : 'Khám phá'}
+            <Txt variant="label" className={value === source ? 'text-jade' : 'text-muted'}>
+              {value === 'mine' ? 'Bài của tôi' : value === 'common' ? 'Quiz mặc định' : 'Khám phá'}
             </Txt>
           </Pressable>
         ))}
@@ -122,7 +137,13 @@ export default function HomeScreen() {
       <View className="flex-row items-center justify-between gap-3">
         <View className="flex-1">
           <Txt variant="heading">
-            {mine ? 'Góc sáng tạo của bạn' : q || level ? 'Kết quả tìm kiếm' : 'Mới được chia sẻ'}
+            {mine
+              ? 'Góc sáng tạo của bạn'
+              : q || level || topicId
+                ? 'Kết quả tìm kiếm'
+                : common
+                  ? 'Quiz mặc định'
+                  : 'Mới được chia sẻ'}
           </Txt>
           {result.data ? (
             <Txt variant="small" className="text-muted">

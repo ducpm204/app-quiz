@@ -17,6 +17,8 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { useTheme } from '@/theme';
+import { useCompanion } from '@/store/companion';
+import { COMPANION_NAMES, type CompanionId } from '@/services/companion';
 
 const textVariants = {
   body: 'font-body text-[15px] leading-6',
@@ -84,13 +86,39 @@ export function Brand() {
   );
 }
 
-export function Mascot({ size = 160 }: { happy?: boolean; size?: number }) {
+const MASCOTS = {
+  ming: {
+    normal: require('@/assets/brand/ming-wink.png'),
+    happy: require('@/assets/brand/ming-happy.png'),
+    thinking: require('@/assets/brand/ming-thinking.png'),
+  },
+  lan: {
+    normal: require('@/assets/brand/lan-wink.png'),
+    happy: require('@/assets/brand/lan-happy.png'),
+    thinking: require('@/assets/brand/lan-thinking.png'),
+  },
+};
+
+export function Mascot({
+  happy = false,
+  size = 160,
+  character,
+  thinking = false,
+}: {
+  happy?: boolean;
+  size?: number;
+  character?: CompanionId;
+  thinking?: boolean;
+}) {
+  const { companion } = useCompanion();
+  const selected = character ?? companion ?? 'ming';
   return (
     <Image
-      source={require('@/assets/images/icon.png')}
+      source={MASCOTS[selected][thinking ? 'thinking' : happy ? 'happy' : 'normal']}
       style={{ width: size, height: size }}
       contentFit="contain"
-      accessible={false}
+      accessible
+      accessibilityLabel={COMPANION_NAMES[selected]}
     />
   );
 }

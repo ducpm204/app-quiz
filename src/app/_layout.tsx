@@ -12,6 +12,8 @@ import { SessionProvider, useSession } from '@/store/session';
 import { useTheme } from '@/theme';
 import { ThemeVars } from '@/theme/ThemeVars';
 import { QuizQueryProvider } from '@/store/query';
+import { CompanionProvider, useCompanion } from '@/store/companion';
+import CompanionScreen from '@/features/auth/CompanionScreen';
 
 void SplashScreen.preventAutoHideAsync();
 
@@ -28,11 +30,35 @@ export default function RootLayout() {
   return (
     <SafeAreaProvider>
       <ThemeVars>
+        <CompanionProvider>
+          <AppEntry />
+        </CompanionProvider>
+      </ThemeVars>
+    </SafeAreaProvider>
+  );
+}
+
+function AppEntry() {
+  const { companion, loading } = useCompanion();
+  const { colors, isDark } = useTheme();
+  if (loading)
+    return (
+      <Screen>
+        <Brand />
+        <ActivityIndicator color={colors.primary} accessibilityLabel="Đang tải bạn đồng hành" />
+      </Screen>
+    );
+  return (
+    <>
+      <StatusBar style={isDark ? 'light' : 'dark'} />
+      {companion ? (
         <SessionProvider>
           <Navigator />
         </SessionProvider>
-      </ThemeVars>
-    </SafeAreaProvider>
+      ) : (
+        <CompanionScreen />
+      )}
+    </>
   );
 }
 

@@ -1,16 +1,12 @@
-import { useMutation, useQuery } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { View } from 'react-native';
 import { Button, Card, Notice, Screen, Txt } from '@/components/ui';
-import { quizApi } from '@/services/api';
+import { useQuiz, useStartTake } from './hooks';
 import { LoadingQuiz, QuizError } from './components';
 
 export default function QuizDetailScreen({ id }: { id: number }) {
-  const result = useQuery({ queryKey: ['quiz', id], queryFn: () => quizApi.detail(id) });
-  const start = useMutation({
-    mutationFn: () => quizApi.start(id),
-    onSuccess: (takeId) => router.replace({ pathname: '/take/[id]', params: { id: String(takeId) } }),
-  });
+  const result = useQuiz(id);
+  const start = useStartTake(id);
   const quiz = result.data;
   return (
     <Screen>
@@ -35,8 +31,13 @@ export default function QuizDetailScreen({ id }: { id: number }) {
           </Card>
           <View className="gap-3">
             <Txt variant="title">{quiz.title}</Txt>
+            {quiz.topic ? (
+              <Txt variant="label" className="text-primary">
+                Chủ đề: {quiz.topic.name}
+              </Txt>
+            ) : null}
             <Txt variant="small" className="text-muted">
-              Được tạo bởi {quiz.host.user_name}
+              {quiz.host ? `Được tạo bởi ${quiz.host.user_name}` : 'Quiz mặc định'}
             </Txt>
             {quiz.summary ? <Txt>{quiz.summary}</Txt> : null}
           </View>
@@ -59,7 +60,16 @@ export default function QuizDetailScreen({ id }: { id: number }) {
             nộp bài.
           </Txt>
           {start.error ? <Notice message={start.error.message} /> : null}
-          <Button title="Bắt đầu luyện tập →" loading={start.isPending} onPress={() => start.mutate()} />
+          <Button
+            title="Bắt đầu luyện tập →"
+            loading={start.isPending}
+            onPress={() =>
+              start.mutate(undefined, {
+                onSuccess: (takeId) =>
+                  router.replace({ pathname: '/take/[id]', params: { id: String(takeId) } }),
+              })
+            }
+          />
           <Txt variant="heading">Có gì trong bài này?</Txt>
           {quiz.questions.map((question, index) => (
             <Card key={question.id} className="gap-2 p-4">

@@ -1,15 +1,21 @@
 import { router } from 'expo-router';
+import { useState } from 'react';
+import { CompanionPicker } from './CompanionPicker';
+import { useCompanion } from '@/store/companion';
+import { COMPANION_NAMES } from '@/services/companion';
 import { View } from 'react-native';
 import { Brand, Button, Card, Mascot, Screen, Txt } from '@/components/ui';
 
 export default function WelcomeScreen() {
+  const { companion } = useCompanion();
+  const [changing, setChanging] = useState(false);
   return (
     <Screen>
       <Brand />
       <View className="items-center gap-2 rounded-xl bg-primary-soft p-6">
         <View className="rounded-md bg-surface px-3.5 py-[7px]">
           <Txt variant="label" className="text-primary">
-            CHÀO BẠN ĐẾN VỚI QUIZ ZH
+            XIN CHÀO! MÌNH LÀ {COMPANION_NAMES[companion ?? 'ming'].toUpperCase()}
           </Txt>
         </View>
         <Mascot happy size={210} />
@@ -20,6 +26,12 @@ export default function WelcomeScreen() {
           Thử vài câu để ôn lại từ vựng.
         </Txt>
       </View>
+      <Button
+        title={changing ? 'Đóng lựa chọn' : 'Đổi bạn đồng hành'}
+        secondary
+        onPress={() => setChanging(!changing)}
+      />
+      {changing ? <CompanionPicker onDone={() => setChanging(false)} /> : null}
       <View className="gap-5">
         <Txt variant="title">Một khởi đầu nhỏ.{'\n'}Một bước tiến mới.</Txt>
         <Txt className="text-muted">

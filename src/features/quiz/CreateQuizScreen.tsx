@@ -1,11 +1,10 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { router, useNavigation } from 'expo-router';
 import { usePreventRemove } from 'expo-router/react-navigation';
 import { useEffect, useRef, useState } from 'react';
 import { Modal, Platform, Pressable, View } from 'react-native';
 
 import { Brand, Button, Card, Field, Notice, Screen, Txt } from '@/components/ui';
-import { ApiError, HSK_LEVELS, quizApi, type FieldErrors } from '@/services/api';
+import { ApiError, HSK_LEVELS, type FieldErrors } from '@/services/api';
 import {
   newQuestion,
   quizPayload,
@@ -14,12 +13,13 @@ import {
   type DraftQuestion,
   type QuizDraft,
 } from './editor';
+import TopicPicker from './TopicPicker';
+import { useCreateQuiz } from './hooks';
 
 type Confirmation = { title: string; message: string; run: () => void };
 
 export function CreateQuizScreen() {
   const navigation = useNavigation();
-  const queryClient = useQueryClient();
   const nextKey = useRef(2);
   const [draft, setDraft] = useState<QuizDraft>({
     title: '',
@@ -33,13 +33,14 @@ export function CreateQuizScreen() {
   const [error, setError] = useState('');
   const [confirmation, setConfirmation] = useState<Confirmation | null>(null);
   const submitting = useRef(false);
-  const create = useMutation({ mutationFn: quizApi.create, retry: false });
+  const create = useCreateQuiz();
   const busy = create.isPending;
   const question = draft.questions[active];
   const dirty = !!(
     draft.title ||
     draft.summary ||
     draft.level ||
+    draft.topic_id ||
     draft.questions.length > 1 ||
     draft.questions.some((q) => q.content || q.answers.some(Boolean) || q.correct !== null)
   );
@@ -80,7 +81,7 @@ export function CreateQuizScreen() {
     const validation = validateQuiz(draft);
     setFields(validation);
     setError('');
-    if (validation.title || validation.summary || validation.level) {
+    if (validation.title || validation.summary || validation.level || validation.topic_id) {
       setStep('details');
       return;
     }
@@ -105,7 +106,6 @@ export function CreateQuizScreen() {
     setFields({});
     try {
       await create.mutateAsync(quizPayload(draft));
-      void queryClient.invalidateQueries({ queryKey: ['quizzes'] });
     } catch (caught) {
       if (caught instanceof ApiError) {
         setError(caught.message);
@@ -162,6 +162,15 @@ export function CreateQuizScreen() {
       {step === 'details' ? (
         <Card>
           <Txt variant="heading">Bắt đầu từ chủ đề</Txt>
+          <TopicPicker
+            value={draft.topic_id}
+            emptyLabel="Chưa chọn chủ đề"
+            disabled={busy}
+            onChange={(topic_id) => {
+              clearFeedback();
+              setDraft((prev) => ({ ...prev, topic_id }));
+            }}
+          />
           <Field
             label="Tên bài luyện"
             placeholder="Ví dụ: Từ vựng giao tiếp HSK 1"
@@ -224,7 +233,8 @@ export function CreateQuizScreen() {
                   Object.entries(validation).filter(([key]) => !key.startsWith('questions')),
                 ),
               );
-              if (!validation.title && !validation.summary && !validation.level) setStep('questions');
+              if (!validation.title && !validation.summary && !validation.level && !validation.topic_id)
+                setStep('questions');
             }}
           />
         </Card>
