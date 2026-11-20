@@ -125,7 +125,7 @@ test('legacy unauthenticated response refreshes at /refresh and retries profile'
   });
   const profile = await fixture.api.profile();
   assert.equal(profile.first_name, 'Hana');
-  assert.equal(profile.created_at);
+  assert.equal(profile.created_at, null);
   assert.equal(fixture.token(), 'rotated');
   assert.deepEqual(
     fixture.calls.map((call) => call.path),
