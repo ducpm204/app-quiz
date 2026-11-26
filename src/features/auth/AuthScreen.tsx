@@ -1,3 +1,4 @@
+import { useT } from '@/store/settings';
 import { Link, router, useLocalSearchParams } from 'expo-router';
 import { useRef, useState } from 'react';
 import { Pressable, View } from 'react-native';
@@ -7,6 +8,7 @@ import { useSession } from '@/store/session';
 import { validateAuth } from './validation';
 
 export function AuthScreen({ mode }: { mode: 'login' | 'register' }) {
+  const { t } = useT();
   const registering = mode === 'register';
   const params = useLocalSearchParams<{
     username?: string;
@@ -27,7 +29,7 @@ export function AuthScreen({ mode }: { mode: 'login' | 'register' }) {
     if (submitting.current) return;
     const credentials = { user_name: username.trim(), password };
     const input = registering ? { ...credentials, email: email.trim() } : credentials;
-    const validation = validateAuth(input, registering ? confirmation : undefined);
+    const validation = validateAuth(input, registering ? confirmation : undefined, t);
     setFields(validation);
     setError('');
     if (Object.keys(validation).length) return;
@@ -48,9 +50,9 @@ export function AuthScreen({ mode }: { mode: 'login' | 'register' }) {
       }
     } catch (caught) {
       if (caught instanceof ApiError) {
-        setError(caught.status === 401 ? 'Tên đăng nhập hoặc mật khẩu chưa đúng.' : caught.message);
+        setError(caught.status === 401 ? t('auth.wrongCredentials') : caught.localizedMessage(t));
         setFields(caught.fields);
-      } else setError('Không thể lưu phiên đăng nhập. Vui lòng kiểm tra bộ nhớ thiết bị và thử lại.');
+      } else setError(t('auth.sessionSaveFailed'));
     } finally {
       submitting.current = false;
       setBusy(false);
@@ -61,46 +63,44 @@ export function AuthScreen({ mode }: { mode: 'login' | 'register' }) {
     <Screen>
       <Link
         href="/"
-        accessibilityLabel="Về màn hình chào mừng"
+        accessibilityLabel={t('auth.backToWelcome')}
         className="min-h-11 py-3 font-body-bold text-primary"
       >
-        ← Quay lại
+        {t('common.back')}
       </Link>
       <Brand />
       <View className="gap-2">
         <Txt variant="label" className="text-primary">
-          {registering ? 'BẮT ĐẦU HỌC TIẾNG TRUNG' : 'RẤT VUI GẶP LẠI BẠN'}
+          {registering ? t('auth.startChinese') : t('auth.gladToSeeYou')}
         </Txt>
         <View className="flex-row items-center gap-3">
           <Txt variant="title" className="min-w-0 flex-1">
-            {registering ? 'Chào bạn mới!' : 'Mình học tiếp nhé?'}
+            {registering ? t('auth.newFriend') : t('auth.keepLearning')}
           </Txt>
           <Mascot happy={registering} size={72} />
         </View>
       </View>
-      {!registering && params.registered === '1' ? (
-        <Notice success message="Tài khoản đã được tạo. Đăng nhập để bắt đầu nhé!" />
-      ) : null}
+      {!registering && params.registered === '1' ? <Notice success message={t('auth.registered')} /> : null}
       {error ? <Notice message={error} /> : null}
       <Card>
-        <Txt variant="heading">{registering ? 'Tạo tài khoản' : 'Đăng nhập'}</Txt>
+        <Txt variant="heading">{registering ? t('auth.signUp') : t('auth.signIn')}</Txt>
         <Txt variant="small" className="text-muted">
-          {registering ? 'Chỉ cần một chút thông tin để làm quen.' : 'Dùng tên đăng nhập bạn đã đăng ký.'}
+          {registering ? t('auth.registerHint') : t('auth.loginHint')}
         </Txt>
-        <Button title="Tiếp tục với Google" secondary disabled onPress={() => {}} />
+        <Button title={t('auth.google')} secondary disabled onPress={() => {}} />
         <Txt variant="small" className="text-center text-muted">
-          Sắp ra mắt. Hiện bạn có thể dùng tên đăng nhập và mật khẩu.
+          {t('auth.googleSoon')}
         </Txt>
         <View className="flex-row items-center gap-3">
           <View className="h-px flex-1 bg-border" />
           <Txt variant="small" className="text-muted">
-            hoặc
+            {t('auth.or')}
           </Txt>
           <View className="h-px flex-1 bg-border" />
         </View>
         <Field
-          label="Tên đăng nhập"
-          placeholder="Ví dụ: quizlearner"
+          label={t('common.username')}
+          placeholder={t('auth.usernameExample')}
           value={username}
           onChangeText={setUsername}
           autoCapitalize="none"
@@ -112,8 +112,8 @@ export function AuthScreen({ mode }: { mode: 'login' | 'register' }) {
         />
         {registering ? (
           <Field
-            label="Email"
-            placeholder="ban@example.com"
+            label={t('common.email')}
+            placeholder={t('auth.emailExample')}
             value={email}
             onChangeText={setEmail}
             keyboardType="email-address"
@@ -126,8 +126,8 @@ export function AuthScreen({ mode }: { mode: 'login' | 'register' }) {
           />
         ) : null}
         <Field
-          label="Mật khẩu"
-          placeholder="Ít nhất 6 ký tự"
+          label={t('auth.password')}
+          placeholder={t('auth.passwordHint')}
           value={password}
           onChangeText={setPassword}
           secureTextEntry={hidden}
@@ -148,20 +148,20 @@ export function AuthScreen({ mode }: { mode: 'login' | 'register' }) {
           suffix={
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel={hidden ? 'Hiện mật khẩu' : 'Ẩn mật khẩu'}
+              accessibilityLabel={hidden ? t('auth.showPassword') : t('auth.hidePassword')}
               onPress={() => setHidden(!hidden)}
               className="min-h-12 min-w-14 items-center justify-center"
             >
               <Txt variant="label" className="text-primary">
-                {hidden ? 'Hiện' : 'Ẩn'}
+                {hidden ? t('auth.show') : t('auth.hide')}
               </Txt>
             </Pressable>
           }
         />
         {registering ? (
           <Field
-            label="Nhập lại mật khẩu"
-            placeholder="Nhập lại mật khẩu của bạn"
+            label={t('auth.confirmPassword')}
+            placeholder={t('auth.confirmPasswordHint')}
             value={confirmation}
             onChangeText={setConfirmation}
             secureTextEntry={hidden}
@@ -177,7 +177,7 @@ export function AuthScreen({ mode }: { mode: 'login' | 'register' }) {
           />
         ) : null}
         <Button
-          title={registering ? 'Tạo tài khoản  →' : 'Đăng nhập  →'}
+          title={`${t(registering ? 'auth.signUp' : 'auth.signIn')} →`}
           loading={busy}
           onPress={() => {
             void submit();
@@ -186,12 +186,12 @@ export function AuthScreen({ mode }: { mode: 'login' | 'register' }) {
       </Card>
       <View className="items-center gap-4">
         <Txt variant="small" className="text-muted">
-          {registering ? 'Bạn đã có tài khoản?' : 'Chưa có tài khoản?'}
+          {registering ? t('auth.haveAccount') : t('auth.noAccount')}
         </Txt>
         <Link href={registering ? '/login' : '/register'} replace asChild>
           <Pressable accessibilityRole="link" disabled={busy} className="min-h-11 justify-center">
             <Txt className="font-body-bold text-primary">
-              {registering ? 'Đăng nhập ngay' : 'Tạo tài khoản miễn phí'}
+              {registering ? t('auth.signInNow') : t('auth.signUpFree')}
             </Txt>
           </Pressable>
         </Link>

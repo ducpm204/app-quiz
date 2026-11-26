@@ -29,7 +29,7 @@ export function createHttpClient(baseUrl: string, timeoutMs = 15000) {
       try {
         decoded = await response.json();
       } catch {
-        throw new ApiError('Máy chủ trả về dữ liệu không hợp lệ.', response.ok ? 502 : response.status);
+        throw ApiError.localized('api.invalidResponse', response.ok ? 502 : response.status);
       }
       const envelope = record(decoded);
       const data = record(envelope.data);
@@ -44,20 +44,20 @@ export function createHttpClient(baseUrl: string, timeoutMs = 15000) {
         }
         const message =
           status === 401 || status === 403
-            ? 'Phiên đăng nhập không hợp lệ. Vui lòng đăng nhập lại.'
+            ? 'api.unauthenticated'
             : status === 429
-              ? 'Bạn thao tác quá nhanh. Vui lòng thử lại sau một phút.'
+              ? 'api.rateLimited'
               : status >= 500
-                ? 'Máy chủ đang bận. Vui lòng thử lại sau.'
+                ? 'api.serverBusy'
                 : status === 422
-                  ? 'Vui lòng kiểm tra lại thông tin đã nhập.'
-                  : 'Không thể thực hiện yêu cầu. Vui lòng thử lại.';
-        throw new ApiError(message, status, fields);
+                  ? 'api.validationFailed'
+                  : 'api.requestFailed';
+        throw ApiError.localized(message, status, fields);
       }
       return envelope;
     } catch (error) {
       if (error instanceof ApiError) throw error;
-      throw new ApiError('Không thể kết nối máy chủ. Kiểm tra mạng rồi thử lại.');
+      throw ApiError.localized('api.offline');
     } finally {
       clearTimeout(timer);
     }

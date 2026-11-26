@@ -1,3 +1,4 @@
+import { DEFAULT_LOCALE, translate, type TFunction } from '../../i18n/index.ts';
 import type { CreateQuizInput, HskLevel } from '../../services/api/quiz-types.ts';
 
 export type DraftQuestion = {
@@ -32,28 +33,31 @@ export function removeAnswer(question: DraftQuestion, index: number): DraftQuest
   };
 }
 
-export function validateQuiz(draft: QuizDraft): Record<string, string> {
+export function validateQuiz(
+  draft: QuizDraft,
+  t: TFunction = (key, params) => translate(DEFAULT_LOCALE, key, params),
+): Record<string, string> {
   const errors: Record<string, string> = {};
   const length = (s: string) => [...s.trim()].length;
-  if (!length(draft.title) || length(draft.title) > 75) errors.title = 'Nhập tiêu đề từ 1 đến 75 ký tự.';
+  if (!length(draft.title) || length(draft.title) > 75) errors.title = t('create.titleLength');
   if (length(draft.summary) > 75 || new TextEncoder().encode(draft.summary.trim()).length > 255)
-    errors.summary = 'Mô tả tối đa 75 ký tự và 255 byte UTF-8.';
-  if (draft.level && !/^HSK[1-6]$/.test(draft.level)) errors.level = 'Chọn trình độ HSK 1–6.';
+    errors.summary = t('create.summaryLength');
+  if (draft.level && !/^HSK[1-6]$/.test(draft.level)) errors.level = t('create.invalidLevel');
   if (draft.topic_id != null && (!Number.isSafeInteger(draft.topic_id) || draft.topic_id < 1))
-    errors.topic_id = 'Chọn chủ đề hợp lệ.';
+    errors.topic_id = t('create.invalidTopic');
   if (draft.questions.length < 1 || draft.questions.length > 30)
-    errors.questions = 'Quiz cần từ 1 đến 30 câu hỏi.';
+    errors.questions = t('create.invalidQuestions');
   draft.questions.forEach((question, i) => {
     const prefix = `questions.${i}`;
     if (!length(question.content) || length(question.content) > 2000)
-      errors[`${prefix}.content`] = `Câu ${i + 1}: nhập nội dung từ 1 đến 2.000 ký tự.`;
+      errors[`${prefix}.content`] = t('create.questionLength', { number: i + 1 });
     if (question.answers.length < 2 || question.answers.length > 4)
-      errors[`${prefix}.answers`] = `Câu ${i + 1}: cần 2–4 đáp án.`;
+      errors[`${prefix}.answers`] = t('create.invalidAnswers', { number: i + 1 });
     question.answers.forEach((answer, j) => {
       if (!length(answer) || length(answer) > 500)
-        errors[`${prefix}.answers.${j}.content`] = `Câu ${i + 1}, đáp án ${j + 1}: nhập từ 1 đến 500 ký tự.`;
+        errors[`${prefix}.answers.${j}.content`] = t('create.answerLength', { number: i + 1, answer: j + 1 });
       else if (question.answers.slice(0, j).some((previous) => previous.trim() === answer.trim()))
-        errors[`${prefix}.answers.${j}.content`] = `Câu ${i + 1}: các đáp án cần có nội dung khác nhau.`;
+        errors[`${prefix}.answers.${j}.content`] = t('create.duplicateAnswers', { number: i + 1 });
     });
     if (
       question.correct === null ||
@@ -61,7 +65,7 @@ export function validateQuiz(draft: QuizDraft): Record<string, string> {
       question.correct < 0 ||
       question.correct >= question.answers.length
     )
-      errors[`${prefix}.correct_answer_index`] = `Câu ${i + 1}: chọn một đáp án đúng.`;
+      errors[`${prefix}.correct_answer_index`] = t('create.noCorrectAnswer', { number: i + 1 });
   });
   return errors;
 }

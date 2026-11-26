@@ -31,4 +31,5 @@ const storage: TokenStorage = {
 export const api = createApiClient(API_BASE_URL, storage, API_TIMEOUT_MS);
 export const quizApi = createQuizApi(api.request);
 export * from './quiz-types';
+export { apiErrorMessage } from './errors';
 export { ApiError, type User, type Credentials, type Registration, type FieldErrors } from './client';

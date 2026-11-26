@@ -1,0 +1,17 @@
+export const profile = {
+  'profile.loadFailed': 'Chưa thể tải hồ sơ. Vui lòng thử lại.',
+  'profile.logoutFailed': 'Chưa thể xóa phiên đã lưu trên thiết bị. Vui lòng thử đăng xuất lại.',
+  'profile.title': 'Tài khoản của mình',
+  'profile.welcome': 'CHÀO MỪNG BẠN TRỞ LẠI',
+  'profile.noEmail': 'Chưa có email',
+  'profile.companion': 'Bạn đồng hành của mình',
+  'profile.details': 'Thông tin cá nhân',
+  'profile.refreshing': 'Đang cập nhật hồ sơ',
+  'profile.name': 'Họ và tên',
+  'profile.phone': 'Số điện thoại',
+  'profile.joined': 'Ngày tham gia',
+  'profile.refresh': 'Cập nhật hồ sơ từ máy chủ',
+  'profile.signOut': 'Đăng xuất',
+  'profile.farewell': 'Hẹn gặp lại bạn trong buổi học tiếng Trung tiếp theo!',
+  'profile.notSet': 'Chưa cập nhật',
+};

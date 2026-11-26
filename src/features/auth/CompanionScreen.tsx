@@ -1,20 +1,22 @@
+import { useT } from '@/store/settings';
+import { LocaleSelect } from '@/components/brand/LocaleSelect';
 import { Brand, Screen, Txt } from '@/components/ui';
 import { CompanionPicker } from './CompanionPicker';
 
 export default function CompanionScreen() {
+  const { t } = useT();
   return (
     <Screen>
       <Brand />
+      <LocaleSelect />
       <Txt variant="label" className="text-jade">
-        MỘT NGƯỜI BẠN, MỘT HÀNH TRÌNH
+        {t('companion.tagline')}
       </Txt>
-      <Txt variant="title">Chọn bạn đồng hành của mình</Txt>
-      <Txt className="text-muted">
-        Ming và Lan đã sẵn sàng! Chọn người bạn sẽ chào đón, cổ vũ và cùng bạn luyện tiếng Trung.
-      </Txt>
+      <Txt variant="title">{t('companion.title')}</Txt>
+      <Txt className="text-muted">{t('companion.welcome')}</Txt>
       <CompanionPicker />
       <Txt variant="small" className="text-center text-muted">
-        Lựa chọn được lưu trên thiết bị này. Đổi bạn đồng hành trong Hồ sơ.
+        {t('companion.storage')}
       </Txt>
     </Screen>
   );

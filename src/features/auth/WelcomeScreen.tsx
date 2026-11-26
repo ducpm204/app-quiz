@@ -1,3 +1,5 @@
+import { useT } from '@/store/settings';
+import { LocaleSelect } from '@/components/brand/LocaleSelect';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { CompanionPicker } from './CompanionPicker';
@@ -7,52 +9,52 @@ import { View } from 'react-native';
 import { Brand, Button, Card, Mascot, Screen, Txt } from '@/components/ui';
 
 export default function WelcomeScreen() {
+  const { t } = useT();
   const { companion } = useCompanion();
   const [changing, setChanging] = useState(false);
   return (
     <Screen>
       <Brand />
+      <LocaleSelect />
       <View className="items-center gap-2 rounded-xl bg-primary-soft p-6">
         <View className="rounded-md bg-surface px-3.5 py-[7px]">
           <Txt variant="label" className="text-primary">
-            XIN CHÀO! MÌNH LÀ {COMPANION_NAMES[companion ?? 'ming'].toUpperCase()}
+            {t('welcome.intro', { name: COMPANION_NAMES[companion ?? 'ming'] })}
           </Txt>
         </View>
         <Mascot happy size={210} />
         <Txt className="text-center font-body-bold text-[23px] leading-[34px] text-primary">
-          Cùng học tiếng Trung mỗi ngày
+          {t('welcome.practice')}
         </Txt>
         <Txt variant="small" className="text-muted">
-          Thử vài câu để ôn lại từ vựng.
+          {t('welcome.daily')}
         </Txt>
       </View>
       <Button
-        title={changing ? 'Đóng lựa chọn' : 'Đổi bạn đồng hành'}
+        title={changing ? t('welcome.close') : t('companion.choose')}
         secondary
         onPress={() => setChanging(!changing)}
       />
       {changing ? <CompanionPicker onDone={() => setChanging(false)} /> : null}
       <View className="gap-5">
-        <Txt variant="title">Một khởi đầu nhỏ.{'\n'}Một bước tiến mới.</Txt>
-        <Txt className="text-muted">
-          Luyện chữ Hán và phiên âm pinyin theo HSK 1–6, với hướng dẫn bằng tiếng Việt.
-        </Txt>
+        <Txt variant="title">{t('welcome.title')}</Txt>
+        <Txt className="text-muted">{t('welcome.description')}</Txt>
       </View>
       <Card className="flex-row items-center p-[18px]">
         <Txt className="text-2xl text-jade">好</Txt>
         <View className="flex-1">
-          <Txt>Bắt đầu với tài khoản của bạn</Txt>
+          <Txt>{t('welcome.getStarted')}</Txt>
           <Txt variant="small" className="text-muted">
-            Một nơi riêng cho hành trình học tập.
+            {t('welcome.saveProgress')}
           </Txt>
         </View>
       </Card>
       <View className="gap-3">
-        <Button title="Tạo tài khoản miễn phí  →" onPress={() => router.push('/register')} />
-        <Button title="Mình đã có tài khoản" secondary onPress={() => router.push('/login')} />
+        <Button title={`${t('auth.signUpFree')} →`} onPress={() => router.push('/register')} />
+        <Button title={t('welcome.existing')} secondary onPress={() => router.push('/login')} />
       </View>
       <Txt variant="small" className="text-center text-[10px] tracking-[0.5px] text-muted">
-        QUIZ ZH · LUYỆN TỪ VỰNG VÀ PINYIN
+        {t('welcome.tagline')}
       </Txt>
     </Screen>
   );

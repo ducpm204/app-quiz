@@ -22,10 +22,10 @@ const object = (v: unknown): Record<string, unknown> =>
 const integer = (v: unknown, min = 0): v is number => Number.isSafeInteger(v) && Number(v) >= min;
 const textOrNull = (v: unknown) => v === null || typeof v === 'string';
 function invalid(): never {
-  throw new ApiError('Dữ liệu quiz không hợp lệ. Vui lòng thử lại.', 502);
+  throw ApiError.localized('api.invalidQuiz', 502);
 }
 function id(value: number) {
-  if (!integer(value, 1)) throw new ApiError('Không tìm thấy bài luyện tập.', 404);
+  if (!integer(value, 1)) throw ApiError.localized('api.quizMissing', 404);
   return value;
 }
 function quiz(value: unknown): QuizSummary {

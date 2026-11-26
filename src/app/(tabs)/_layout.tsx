@@ -1,9 +1,11 @@
+import { useT } from '@/store/settings';
 import { Tabs } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Txt } from '@/components/ui';
 import { font, useTheme } from '@/theme';
 
 export default function TabLayout() {
+  const { t } = useT();
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   return (
@@ -31,21 +33,21 @@ export default function TabLayout() {
       <Tabs.Screen
         name="home"
         options={{
-          title: 'Khám phá',
+          title: t('common.browse'),
           tabBarIcon: ({ color }) => <Txt style={{ color, fontSize: 23 }}>学</Txt>,
         }}
       />
       <Tabs.Screen
         name="history"
         options={{
-          title: 'Lịch sử',
+          title: t('common.history'),
           tabBarIcon: ({ color }) => <Txt style={{ color, fontSize: 23 }}>记</Txt>,
         }}
       />
       <Tabs.Screen
         name="profile"
         options={{
-          title: 'Tài khoản',
+          title: t('common.account'),
           tabBarIcon: ({ color }) => <Txt style={{ color, fontSize: 23 }}>我</Txt>,
         }}
       />

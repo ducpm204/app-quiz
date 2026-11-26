@@ -1,3 +1,4 @@
+import { useT } from '@/store/settings';
 import { router, useNavigation } from 'expo-router';
 import { usePreventRemove } from 'expo-router/react-navigation';
 import { useEffect, useRef, useState } from 'react';
@@ -19,6 +20,7 @@ import { useCreateQuiz } from './hooks';
 type Confirmation = { title: string; message: string; run: () => void };
 
 export function CreateQuizScreen() {
+  const { t } = useT();
   const navigation = useNavigation();
   const nextKey = useRef(2);
   const [draft, setDraft] = useState<QuizDraft>({
@@ -48,8 +50,8 @@ export function CreateQuizScreen() {
   usePreventRemove((dirty || busy) && !create.isSuccess, ({ data }) => {
     if (busy) return;
     setConfirmation({
-      title: 'Rời trình tạo bài luyện?',
-      message: 'Nội dung chưa tạo sẽ bị mất. Bạn có thể ở lại để hoàn tất.',
+      title: t('create.leaveTitle'),
+      message: t('create.leaveHint'),
       run: () => navigation.dispatch(data.action),
     });
   });
@@ -78,7 +80,7 @@ export function CreateQuizScreen() {
     }));
   }
   function review() {
-    const validation = validateQuiz(draft);
+    const validation = validateQuiz(draft, t);
     setFields(validation);
     setError('');
     if (validation.title || validation.summary || validation.level || validation.topic_id) {
@@ -96,7 +98,7 @@ export function CreateQuizScreen() {
   }
   async function publish() {
     if (submitting.current) return;
-    const validation = validateQuiz(draft);
+    const validation = validateQuiz(draft, t);
     if (Object.keys(validation).length) {
       review();
       return;
@@ -108,9 +110,9 @@ export function CreateQuizScreen() {
       await create.mutateAsync(quizPayload(draft));
     } catch (caught) {
       if (caught instanceof ApiError) {
-        setError(caught.message);
+        setError(caught.localizedMessage(t));
         setFields(caught.fields);
-      } else setError('Không thể tạo bài luyện. Nội dung vẫn ở đây, hãy thử lại.');
+      } else setError(t('create.failed'));
     } finally {
       submitting.current = false;
     }
@@ -120,22 +122,20 @@ export function CreateQuizScreen() {
     <Screen key={`${step}-${active}`}>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel="Rời trình tạo bài luyện"
+        accessibilityLabel={t('create.leave')}
         disabled={busy}
         onPress={() => (router.canGoBack() ? router.back() : router.replace('/(tabs)/home'))}
         className="min-h-11 justify-center"
       >
-        <Txt className="font-body-bold text-primary">← Quay lại</Txt>
+        <Txt className="font-body-bold text-primary">{t('common.back')}</Txt>
       </Pressable>
       <Brand />
       <View className="gap-2">
         <Txt variant="label" className="text-primary">
-          TỰ SOẠN BÀI LUYỆN TIẾNG TRUNG
+          {t('create.tagline')}
         </Txt>
-        <Txt variant="title">Tạo bài luyện của bạn</Txt>
-        <Txt className="text-muted">
-          Ưu tiên câu hỏi và đáp án bằng tiếng Trung; dùng tiếng Việt để hướng dẫn người học.
-        </Txt>
+        <Txt variant="title">{t('create.title')}</Txt>
+        <Txt className="text-muted">{t('create.description')}</Txt>
       </View>
       <View className="flex-row gap-2">
         {(['details', 'questions', 'review'] as const).map((value, i) => (
@@ -152,7 +152,7 @@ export function CreateQuizScreen() {
             }
           >
             <Txt variant="label" className={step === value ? 'text-primary' : 'text-muted'}>
-              {i + 1}. {['Thông tin', 'Câu hỏi', 'Xem lại'][i]}
+              {i + 1}. {[t('create.details'), t('create.questions'), t('create.review')][i]}
             </Txt>
           </Pressable>
         ))}
@@ -161,10 +161,10 @@ export function CreateQuizScreen() {
       {Object.keys(fields).length ? <Notice message={Object.values(fields).join('\n')} /> : null}
       {step === 'details' ? (
         <Card>
-          <Txt variant="heading">Bắt đầu từ chủ đề</Txt>
+          <Txt variant="heading">{t('create.startTopic')}</Txt>
           <TopicPicker
             value={draft.topic_id}
-            emptyLabel="Chưa chọn chủ đề"
+            emptyLabel={t('create.noTopic')}
             disabled={busy}
             onChange={(topic_id) => {
               clearFeedback();
@@ -172,8 +172,8 @@ export function CreateQuizScreen() {
             }}
           />
           <Field
-            label="Tên bài luyện"
-            placeholder="Ví dụ: Từ vựng giao tiếp HSK 1"
+            label={t('create.quizName')}
+            placeholder={t('create.nameExample')}
             value={draft.title}
             maxLength={75}
             editable={!busy}
@@ -184,8 +184,8 @@ export function CreateQuizScreen() {
             }}
           />
           <Field
-            label="Mô tả ngắn (không bắt buộc)"
-            placeholder="Bạn muốn người học luyện điều gì?"
+            label={t('create.summary')}
+            placeholder={t('create.summaryHint')}
             value={draft.summary}
             maxLength={75}
             multiline
@@ -197,14 +197,14 @@ export function CreateQuizScreen() {
             }}
           />
           <Txt variant="label" className="text-muted">
-            Trình độ HSK 2.0
+            {t('create.hskLevel')}
           </Txt>
           <View className="flex-row flex-wrap gap-2">
             {[undefined, ...HSK_LEVELS].map((level) => (
               <Pressable
                 key={level ?? 'all'}
                 accessibilityRole="radio"
-                accessibilityLabel={level ?? 'Không phân cấp'}
+                accessibilityLabel={level ?? t('common.ungraded')}
                 accessibilityState={{ checked: draft.level === level, disabled: busy }}
                 aria-checked={draft.level === level}
                 disabled={busy}
@@ -218,16 +218,16 @@ export function CreateQuizScreen() {
                 }
               >
                 <Txt variant="label" className={draft.level === level ? 'text-jade' : 'text-muted'}>
-                  {level ?? 'Không phân cấp'}
+                  {level ?? t('common.ungraded')}
                 </Txt>
               </Pressable>
             ))}
           </View>
           <Button
-            title="Soạn câu hỏi →"
+            title={t('create.writeQuestions')}
             disabled={busy}
             onPress={() => {
-              const validation = validateQuiz(draft);
+              const validation = validateQuiz(draft, t);
               setFields(
                 Object.fromEntries(
                   Object.entries(validation).filter(([key]) => !key.startsWith('questions')),
@@ -245,7 +245,7 @@ export function CreateQuizScreen() {
               <Pressable
                 key={q.key}
                 accessibilityRole="button"
-                accessibilityLabel={`Chỉnh sửa câu ${i + 1}`}
+                accessibilityLabel={t('create.editQuestion', { number: i + 1 })}
                 accessibilityState={{ selected: active === i }}
                 aria-pressed={active === i}
                 disabled={busy}
@@ -262,18 +262,18 @@ export function CreateQuizScreen() {
           <Card key={question.key}>
             <View className="flex-row items-center justify-between gap-3">
               <Txt variant="heading">
-                Câu {active + 1}/{draft.questions.length}
+                {t('common.questionProgress', { number: active + 1, total: draft.questions.length })}
               </Txt>
               {draft.questions.length > 1 ? (
                 <Pressable
                   accessibilityRole="button"
-                  accessibilityLabel={`Xóa câu ${active + 1}`}
+                  accessibilityLabel={t('create.deleteQuestionNumber', { number: active + 1 })}
                   disabled={busy}
                   className="min-h-11 justify-center"
                   onPress={() =>
                     setConfirmation({
-                      title: 'Xóa câu hỏi này?',
-                      message: 'Nội dung và đáp án của câu hỏi này sẽ bị xóa.',
+                      title: t('create.deleteQuestionTitle'),
+                      message: t('create.deleteQuestionHint'),
                       run: () => {
                         setDraft((prev) => ({
                           ...prev,
@@ -286,14 +286,14 @@ export function CreateQuizScreen() {
                   }
                 >
                   <Txt variant="label" className="text-danger">
-                    Xóa câu
+                    {t('create.deleteQuestion')}
                   </Txt>
                 </Pressable>
               ) : null}
             </View>
             <Field
-              label={`Nội dung câu ${active + 1}`}
-              placeholder="Ví dụ: Chọn pinyin đúng của 学习."
+              label={t('create.questionContent', { number: active + 1 })}
+              placeholder={t('create.questionExample')}
               multiline
               value={question.content}
               maxLength={2000}
@@ -302,13 +302,17 @@ export function CreateQuizScreen() {
               onChangeText={(content) => updateQuestion({ content })}
             />
             <Txt variant="small" className="text-muted">
-              Điền 2–4 đáp án bằng chữ Hán hoặc pinyin, rồi chọn một đáp án đúng.
+              {t('create.answerHint')}
             </Txt>
-            <View accessibilityRole="radiogroup" accessibilityLabel="Chọn đáp án đúng" className="gap-4">
+            <View
+              accessibilityRole="radiogroup"
+              accessibilityLabel={t('create.chooseCorrect')}
+              className="gap-4"
+            >
               {question.answers.map((answer, i) => (
                 <View key={i} className="gap-1">
                   <Field
-                    label={`Đáp án ${String.fromCharCode(65 + i)}`}
+                    label={t('create.answer', { letter: String.fromCharCode(65 + i) })}
                     value={answer}
                     multiline
                     maxLength={500}
@@ -321,7 +325,7 @@ export function CreateQuizScreen() {
                   <View className="flex-row items-center justify-between gap-2">
                     <Pressable
                       accessibilityRole="radio"
-                      accessibilityLabel={`Đáp án ${String.fromCharCode(65 + i)} là đáp án đúng`}
+                      accessibilityLabel={t('create.markCorrect', { letter: String.fromCharCode(65 + i) })}
                       accessibilityState={{ checked: question.correct === i }}
                       aria-checked={question.correct === i}
                       disabled={busy}
@@ -329,25 +333,25 @@ export function CreateQuizScreen() {
                       className="min-h-11 flex-row items-center gap-2 py-2"
                     >
                       <Txt className={question.correct === i ? 'font-body-bold text-jade' : 'text-muted'}>
-                        {question.correct === i ? '● Đáp án đúng' : '○ Chọn đáp án đúng'}
+                        {question.correct === i ? t('create.isCorrect') : t('create.setCorrect')}
                       </Txt>
                     </Pressable>
                     {question.answers.length > 2 ? (
                       <Pressable
                         accessibilityRole="button"
-                        accessibilityLabel={`Xóa đáp án ${String.fromCharCode(65 + i)}`}
+                        accessibilityLabel={t('create.removeAnswer', { letter: String.fromCharCode(65 + i) })}
                         disabled={busy}
                         className="min-h-11 justify-center"
                         onPress={() =>
                           setConfirmation({
-                            title: 'Xóa đáp án?',
-                            message: 'Nếu xóa đáp án đúng, bạn cần chọn lại đáp án đúng.',
+                            title: t('create.deleteAnswerTitle'),
+                            message: t('create.deleteAnswerHint'),
                             run: () => updateQuestion(removeAnswer(question, i)),
                           })
                         }
                       >
                         <Txt variant="label" className="text-danger">
-                          Xóa
+                          {t('common.delete')}
                         </Txt>
                       </Pressable>
                     ) : null}
@@ -357,7 +361,7 @@ export function CreateQuizScreen() {
             </View>
             {question.answers.length < 4 ? (
               <Button
-                title="+ Thêm đáp án"
+                title={t('create.addAnswer')}
                 secondary
                 disabled={busy}
                 onPress={() => updateQuestion({ answers: [...question.answers, ''] })}
@@ -365,7 +369,7 @@ export function CreateQuizScreen() {
             ) : null}
           </Card>
           <Button
-            title={`+ Thêm câu hỏi (${draft.questions.length}/30)`}
+            title={t('create.addQuestion', { count: draft.questions.length })}
             secondary
             disabled={busy || draft.questions.length >= 30}
             onPress={() => {
@@ -375,18 +379,19 @@ export function CreateQuizScreen() {
               setActive(draft.questions.length);
             }}
           />
-          <Button title="Xem lại bài luyện →" disabled={busy} onPress={review} />
+          <Button title={t('create.reviewQuiz')} disabled={busy} onPress={review} />
         </>
       ) : (
         <>
           <Card>
             <Txt variant="label" className="text-jade">
-              {draft.level ?? 'MỌI TRÌNH ĐỘ'} · {draft.questions.length} CÂU HỎI
+              {draft.level ?? t('common.ungraded')} ·{' '}
+              {t('common.questionCount', { count: draft.questions.length })}
             </Txt>
             <Txt variant="heading">{draft.title.trim()}</Txt>
             {draft.summary.trim() ? <Txt className="text-muted">{draft.summary.trim()}</Txt> : null}
             <Txt variant="small" className="text-muted">
-              Bài sau khi tạo sẽ xuất hiện trong thư viện để mọi người luyện tập. Mỗi câu có một đáp án đúng.
+              {t('create.publishHint')}
             </Txt>
           </Card>
           {draft.questions.map((q, i) => (
@@ -401,7 +406,7 @@ export function CreateQuizScreen() {
                 </Txt>
               ))}
               <Button
-                title={`Sửa câu ${i + 1}`}
+                title={t('create.editQuestion', { number: i + 1 })}
                 secondary
                 disabled={busy}
                 onPress={() => {
@@ -412,7 +417,7 @@ export function CreateQuizScreen() {
             </Card>
           ))}
           <Button
-            title="Tạo bài luyện"
+            title={t('create.publish')}
             loading={busy}
             onPress={() => {
               void publish();
@@ -430,9 +435,9 @@ export function CreateQuizScreen() {
           <Card accessibilityViewIsModal className="w-full max-w-[480px]">
             <Txt variant="heading">{confirmation?.title}</Txt>
             <Txt className="text-muted">{confirmation?.message}</Txt>
-            <Button title="Ở lại chỉnh sửa" onPress={() => setConfirmation(null)} />
+            <Button title={t('create.stay')} onPress={() => setConfirmation(null)} />
             <Button
-              title="Xác nhận"
+              title={t('common.confirm')}
               secondary
               onPress={() => {
                 const action = confirmation?.run;

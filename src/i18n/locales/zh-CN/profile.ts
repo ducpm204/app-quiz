@@ -1,0 +1,17 @@
+export const profile = {
+  'profile.loadFailed': '无法加载个人资料，请重试。',
+  'profile.logoutFailed': '无法清除设备上的登录状态，请重试退出登录。',
+  'profile.title': '我的账户',
+  'profile.welcome': '欢迎回来',
+  'profile.noEmail': '未填写邮箱',
+  'profile.companion': '我的学习伙伴',
+  'profile.details': '个人信息',
+  'profile.refreshing': '正在刷新个人资料',
+  'profile.name': '姓名',
+  'profile.phone': '手机号码',
+  'profile.joined': '注册日期',
+  'profile.refresh': '刷新个人资料',
+  'profile.signOut': '退出登录',
+  'profile.farewell': '下次中文练习见！',
+  'profile.notSet': '未填写',
+};

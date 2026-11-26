@@ -13,7 +13,7 @@ import { api, ApiError, type Credentials, type User } from '@/services/api';
 type Session = {
   user: User | null;
   loading: boolean;
-  restoreError: string | null;
+  restoreError: boolean;
   restore(): Promise<void>;
   signIn(input: Credentials): Promise<void>;
   signOut(): Promise<void>;
@@ -24,7 +24,7 @@ const SessionContext = createContext<Session | null>(null);
 export function SessionProvider({ children }: PropsWithChildren) {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
-  const [restoreError, setRestoreError] = useState<string | null>(null);
+  const [restoreError, setRestoreError] = useState(false);
   const operation = useRef(0);
 
   const loadSession = useCallback(() => {
@@ -38,7 +38,7 @@ export function SessionProvider({ children }: PropsWithChildren) {
       .catch((error: unknown) => {
         if (current !== operation.current) return;
         if (error instanceof ApiError && (error.status === 401 || error.status === 403)) setUser(null);
-        else setRestoreError('Chưa thể khôi phục phiên. Kiểm tra kết nối rồi thử lại.');
+        else setRestoreError(true);
       })
       .finally(() => {
         if (current === operation.current) setLoading(false);
@@ -51,7 +51,7 @@ export function SessionProvider({ children }: PropsWithChildren) {
       operation.current++;
       setUser(null);
       setLoading(false);
-      setRestoreError(null);
+      setRestoreError(false);
     });
     void loadSession();
     return () => {
@@ -62,7 +62,7 @@ export function SessionProvider({ children }: PropsWithChildren) {
 
   async function restore() {
     setLoading(true);
-    setRestoreError(null);
+    setRestoreError(false);
     await loadSession();
   }
 
@@ -76,7 +76,7 @@ export function SessionProvider({ children }: PropsWithChildren) {
     operation.current++;
     await api.logout();
     setUser(null);
-    setRestoreError(null);
+    setRestoreError(false);
   }
 
   const refreshProfile = useCallback(async () => {

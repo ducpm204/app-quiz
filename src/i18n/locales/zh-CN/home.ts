@@ -1,0 +1,28 @@
+export const home = {
+  'home.greeting': '你好，{name}',
+  'home.title': '学中文，\n稳步提升。',
+  'home.description': '练习汉字和拼音。选择合适的 HSK 大纲和级别，完成练习后查看答案。',
+  'home.withCompanion': '和{name}一起学习',
+  'home.createHint': '用中文编写题目并添加说明，供大家一起练习。',
+  'home.create': '＋ 创建练习',
+  'home.searchLabel': '搜索中文练习',
+  'home.searchPlaceholder': '输入练习名称…',
+  'home.search': '搜索',
+  'home.newHsk': '新 HSK · 2026',
+  'home.hsk20Hint':
+    'HSK 2.0 分为六级，累计词汇量分别为 150、300、600、1,200、2,500 和 5,000 词。每一级都包含前面各级的词汇。',
+  'home.hsk2026Hint':
+    '先学习入门 0 级，再练习 HSK 1–6 级。0 级是本应用自设的基础词汇课程，不属于官方 HSK 级别。练习以汉字和拼音为主。',
+  'home.mine': '我的练习',
+  'home.myQuizzes': '我创建的练习',
+  'home.results': '搜索结果',
+  'home.recent': '最近分享',
+  'home.quizCount': '共 {count} 套练习',
+  'home.refreshLibrary': '刷新题库',
+  'home.refresh': '刷新',
+  'home.firstQuiz': '创建你的第一套练习',
+  'home.noQuizzes': '未找到练习',
+  'home.firstQuizHint': '编写题目、标注正确答案并分享练习。',
+  'home.noQuizzesHint': '试试其他名称或级别，也可以创建新练习。',
+  'home.newQuiz': '创建新练习',
+};

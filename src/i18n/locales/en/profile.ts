@@ -1,0 +1,17 @@
+export const profile = {
+  'profile.loadFailed': 'Couldn’t load your profile. Please try again.',
+  'profile.logoutFailed': 'Couldn’t clear the saved session. Please try signing out again.',
+  'profile.title': 'My account',
+  'profile.welcome': 'WELCOME BACK',
+  'profile.noEmail': 'No email address',
+  'profile.companion': 'My companion',
+  'profile.details': 'Personal information',
+  'profile.refreshing': 'Refreshing your profile',
+  'profile.name': 'Full name',
+  'profile.phone': 'Phone number',
+  'profile.joined': 'Date joined',
+  'profile.refresh': 'Refresh profile',
+  'profile.signOut': 'Sign out',
+  'profile.farewell': 'See you at your next Chinese practice session!',
+  'profile.notSet': 'Not set',
+};

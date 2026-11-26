@@ -1,0 +1,27 @@
+export const onboarding = {
+  'companion.saveFailed': 'Chưa lưu được bạn đồng hành. Hãy kiểm tra quyền lưu trữ và thử lại.',
+  'companion.choose': 'Chọn bạn đồng hành',
+  'companion.chosen': '✓ Đã chọn',
+  'companion.select': 'Chọn bạn này',
+  'companion.intro': 'Mình là {name}. Cùng học từng chút mỗi ngày nhé!',
+  'companion.question': 'Bạn muốn học cùng ai?',
+  'companion.either':
+    'Cả hai đều đồng hành cùng bạn trong cùng các bài luyện. Bạn có thể đổi lại bất cứ lúc nào.',
+  'companion.with': 'Đồng hành cùng {name}',
+  'companion.pickFirst': 'Chọn một bạn để tiếp tục',
+  'companion.tagline': 'MỘT NGƯỜI BẠN, MỘT HÀNH TRÌNH',
+  'companion.title': 'Chọn bạn đồng hành của mình',
+  'companion.welcome':
+    'Ming và Lan đã sẵn sàng! Chọn người bạn sẽ chào đón, cổ vũ và cùng bạn luyện tiếng Trung.',
+  'companion.storage': 'Lựa chọn được lưu trên thiết bị này. Đổi bạn đồng hành trong Hồ sơ.',
+  'welcome.intro': 'Xin chào! Mình là {name}',
+  'welcome.practice': 'Cùng luyện tiếng Trung nhé!',
+  'welcome.daily': 'Thử vài câu mỗi ngày để ôn lại những gì bạn đã học.',
+  'welcome.close': 'Đóng danh sách',
+  'welcome.title': 'Bạn muốn luyện gì hôm nay?',
+  'welcome.description': 'Luyện chữ Hán và phiên âm pinyin theo HSK 1–6, với hướng dẫn bằng tiếng Việt.',
+  'welcome.getStarted': 'Bắt đầu với tài khoản của bạn',
+  'welcome.saveProgress': 'Lưu tiến độ để lần sau luyện tiếp.',
+  'welcome.existing': 'Mình đã có tài khoản',
+  'welcome.tagline': 'QUIZ ZH · LUYỆN TỪ VỰNG VÀ PINYIN',
+};

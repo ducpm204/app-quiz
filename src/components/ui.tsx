@@ -1,3 +1,4 @@
+import { useT } from '@/store/settings';
 import { Image } from 'expo-image';
 import { twMerge } from 'tailwind-merge';
 import type { PropsWithChildren } from 'react';
@@ -67,6 +68,7 @@ export function Card({ style, className, ...props }: ViewProps) {
 }
 
 export function Brand() {
+  const { t } = useT();
   return (
     <View className="flex-row items-center gap-2.5">
       <Image
@@ -75,11 +77,11 @@ export function Brand() {
         accessible={false}
       />
       <Txt variant="heading">
-        quiz<Text className="text-primary"> zh</Text>
+        Quiz<Text className="text-primary"> ZH</Text>
       </Txt>
       <View className="ml-auto rounded-pill bg-jade-soft px-2.5 py-[5px]">
         <Txt variant="label" className="text-jade">
-          HỌC TIẾNG TRUNG
+          {t('common.learnChinese')}
         </Txt>
       </View>
     </View>

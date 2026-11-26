@@ -1,3 +1,5 @@
+import { useT } from '@/store/settings';
+import { LocaleSelect } from '@/components/brand/LocaleSelect';
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useRef, useState } from 'react';
 import { ActivityIndicator, View } from 'react-native';
@@ -8,20 +10,20 @@ import { useTheme } from '@/theme';
 import { CompanionPicker } from '@/features/auth/CompanionPicker';
 
 export default function ProfileScreen() {
+  const { t } = useT();
   const { user, refreshProfile, signOut } = useSession();
   const { colors } = useTheme();
   const [loading, setLoading] = useState(false);
   const [leaving, setLeaving] = useState(false);
-  const [error, setError] = useState('');
+  const [error, setError] = useState<ApiError | 'profile.loadFailed' | 'profile.logoutFailed' | null>(null);
   const active = useRef(true);
   const reload = useCallback(async () => {
     setLoading(true);
-    setError('');
+    setError(null);
     try {
       await refreshProfile();
     } catch (caught) {
-      if (active.current)
-        setError(caught instanceof ApiError ? caught.message : 'Chưa thể tải hồ sơ. Vui lòng thử lại.');
+      if (active.current) setError(caught instanceof ApiError ? caught : 'profile.loadFailed');
     } finally {
       if (active.current) setLoading(false);
     }
@@ -41,7 +43,7 @@ export default function ProfileScreen() {
     try {
       await signOut();
     } catch {
-      if (active.current) setError('Chưa thể xóa phiên đã lưu trên thiết bị. Vui lòng thử đăng xuất lại.');
+      if (active.current) setError('profile.logoutFailed');
     } finally {
       if (active.current) setLeaving(false);
     }
@@ -50,42 +52,45 @@ export default function ProfileScreen() {
   return (
     <Screen>
       <Brand />
-      <Txt variant="title">Tài khoản của mình</Txt>
+      <Txt variant="title">{t('profile.title')}</Txt>
       <Card className="items-center gap-2.5">
         <Mascot happy size={124} />
         <Txt variant="heading">{user?.first_name || user?.user_name}</Txt>
         <View className="rounded-md bg-jade-soft px-3.5 py-[7px]">
           <Txt variant="label" className="text-jade">
-            CHÀO MỪNG BẠN TRỞ LẠI
+            {t('profile.welcome')}
           </Txt>
         </View>
         <Txt variant="small" className="text-muted">
-          {user?.email || 'Chưa có email'}
+          {user?.email || t('profile.noEmail')}
         </Txt>
       </Card>
       <Card>
-        <Txt variant="heading">Bạn đồng hành của mình</Txt>
+        <Txt variant="heading">{t('profile.companion')}</Txt>
         <CompanionPicker />
       </Card>
-      {error ? <Notice message={error} /> : null}
+      <Card>
+        <LocaleSelect />
+      </Card>
+      {error ? <Notice message={error instanceof ApiError ? error.localizedMessage(t) : t(error)} /> : null}
       <View className="flex-row items-center justify-between gap-3">
-        <Txt variant="heading">Thông tin cá nhân</Txt>
+        <Txt variant="heading">{t('profile.details')}</Txt>
         {loading ? (
-          <ActivityIndicator color={colors.primary} accessibilityLabel="Đang cập nhật hồ sơ" />
+          <ActivityIndicator color={colors.primary} accessibilityLabel={t('profile.refreshing')} />
         ) : null}
       </View>
       <Card>
-        <ProfileRow label="Tên đăng nhập" value={user?.user_name} />
-        <ProfileRow label="Họ và tên" value={[user?.first_name, user?.last_name].filter(Boolean).join(' ')} />
-        <ProfileRow label="Email" value={user?.email} />
-        <ProfileRow label="Số điện thoại" value={user?.mobile} />
+        <ProfileRow label={t('common.username')} value={user?.user_name} />
         <ProfileRow
-          label="Ngày tham gia"
-          value={user?.created_at}
+          label={t('profile.name')}
+          value={[user?.first_name, user?.last_name].filter(Boolean).join(' ')}
         />
+        <ProfileRow label={t('common.email')} value={user?.email} />
+        <ProfileRow label={t('profile.phone')} value={user?.mobile} />
+        <ProfileRow label={t('profile.joined')} value={user?.created_at} />
       </Card>
       <Button
-        title="Cập nhật hồ sơ từ máy chủ"
+        title={t('profile.refresh')}
         secondary
         loading={loading}
         disabled={leaving}
@@ -94,7 +99,7 @@ export default function ProfileScreen() {
         }}
       />
       <Button
-        title="Đăng xuất"
+        title={t('profile.signOut')}
         loading={leaving}
         disabled={loading}
         onPress={() => {
@@ -102,20 +107,21 @@ export default function ProfileScreen() {
         }}
       />
       <Txt variant="small" className="text-center text-muted">
-        Hẹn gặp lại bạn trong buổi học tiếng Trung tiếp theo!
+        {t('profile.farewell')}
       </Txt>
     </Screen>
   );
 }
 
 function ProfileRow({ label, value }: { label: string; value?: string | null }) {
+  const { t } = useT();
   return (
     <View className="gap-1">
       <Txt variant="small" className="text-muted">
         {label}
       </Txt>
       <Txt selectable className="font-body-bold">
-        {value || 'Chưa cập nhật'}
+        {value || t('profile.notSet')}
       </Txt>
     </View>
   );

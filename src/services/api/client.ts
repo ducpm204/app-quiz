@@ -35,7 +35,7 @@ function parseUser(value: unknown): User {
     typeof data.host !== 'boolean' ||
     (data.email !== null && typeof data.email !== 'string')
   ) {
-    throw new ApiError('Dữ liệu tài khoản không hợp lệ. Vui lòng thử lại.', 502);
+    throw ApiError.localized('api.invalidAccount', 502);
   }
   const nullable = (key: string): string | null => (typeof data[key] === 'string' ? data[key] : null);
   return {
@@ -52,7 +52,7 @@ function parseUser(value: unknown): User {
 
 function parseSession(body: Record<string, unknown>) {
   if (typeof body.token !== 'string' || !body.token.trim()) {
-    throw new ApiError('Không nhận được phiên đăng nhập hợp lệ.', 502);
+    throw ApiError.localized('api.invalidToken', 502);
   }
   return { token: body.token, user: parseUser(body.userInfo) };
 }
@@ -90,10 +90,10 @@ export function createApiClient(baseUrl: string, storage: TokenStorage, timeoutM
     const expectedRevision = revision;
     refreshing = (async () => {
       const current = await getToken();
-      if (!current) throw new ApiError('Vui lòng đăng nhập để tiếp tục.', 401);
+      if (!current) throw ApiError.localized('api.loginRequired', 401);
       try {
         const result = parseSession(record((await post('/refresh', undefined, current)).data));
-        if (revision !== expectedRevision) throw new ApiError('Phiên đăng nhập đã thay đổi.', 401);
+        if (revision !== expectedRevision) throw ApiError.localized('api.sessionChanged', 401);
         await saveToken(result.token);
       } catch (error) {
         if (error instanceof ApiError && (error.status === 401 || error.status === 403)) {
@@ -110,7 +110,7 @@ export function createApiClient(baseUrl: string, storage: TokenStorage, timeoutM
   async function request(path: string, method: 'GET' | 'POST' | 'PUT' = 'GET', body?: unknown) {
     const expectedRevision = revision;
     const current = await getToken();
-    if (!current) throw new ApiError('Vui lòng đăng nhập để tiếp tục.', 401);
+    if (!current) throw ApiError.localized('api.loginRequired', 401);
     try {
       return await send(path, method, body, current);
     } catch (error) {

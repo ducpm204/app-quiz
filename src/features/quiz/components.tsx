@@ -1,7 +1,9 @@
+import { useT } from '@/store/settings';
 import { ActivityIndicator, Pressable, View } from 'react-native';
 import { router } from 'expo-router';
 import { Button, Card, Notice, Txt } from '@/components/ui';
 import {
+  apiErrorMessage,
   HSK_LEVELS,
   HSK_2026_LEVELS,
   type HskLevel,
@@ -11,19 +13,21 @@ import {
 import { useTheme } from '@/theme';
 
 export function LoadingQuiz() {
+  const { t } = useT();
   const { colors } = useTheme();
   return (
     <View className="items-center gap-3 py-10">
       <ActivityIndicator color={colors.primary} />
-      <Txt className="text-muted">Đang tải bài luyện tập…</Txt>
+      <Txt className="text-muted">{t('quiz.loading')}</Txt>
     </View>
   );
 }
 export function QuizError({ error, retry }: { error: unknown; retry: () => void }) {
+  const { t } = useT();
   return (
     <View className="gap-3">
-      <Notice message={error instanceof Error ? error.message : 'Chưa thể tải nội dung.'} />
-      <Button title="Thử lại" secondary onPress={retry} />
+      <Notice message={apiErrorMessage(error, t, 'quiz.loadFailed')} />
+      <Button title={t('common.retry')} secondary onPress={retry} />
     </View>
   );
 }
@@ -36,6 +40,7 @@ export function LevelFilter({
   version?: HskVersion;
   onChange: (level?: HskLevel) => void;
 }) {
+  const { t } = useT();
   return (
     <View className="flex-row flex-wrap gap-2">
       {[undefined, ...(version === '2026' ? HSK_2026_LEVELS : HSK_LEVELS)].map((level) => (
@@ -51,7 +56,7 @@ export function LevelFilter({
           }
         >
           <Txt variant="label" className={level === value ? 'text-primary' : 'text-muted'}>
-            {level === 'HSK0' ? 'Cấp 0 · Nhập môn' : (level ?? 'Tất cả')}
+            {level === 'HSK0' ? t('quiz.introLevel') : (level ?? t('common.all'))}
           </Txt>
         </Pressable>
       ))}
@@ -60,10 +65,11 @@ export function LevelFilter({
 }
 const glyphs = ['学', '文', '问', '知'];
 export function QuizCard({ quiz }: { quiz: QuizSummary }) {
+  const { t } = useT();
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`Mở bài luyện ${quiz.title}`}
+      accessibilityLabel={t('quiz.open', { title: quiz.title })}
       onPress={() => router.push({ pathname: '/quiz/[id]', params: { id: String(quiz.id) } })}
       className="active:opacity-80"
     >
@@ -74,8 +80,8 @@ export function QuizCard({ quiz }: { quiz: QuizSummary }) {
           </View>
           <View className="min-w-0 flex-1 gap-1">
             <Txt variant="label" className="text-primary">
-              {quiz.level ?? 'TỰ DO'} · {quiz.hsk_version === '2026' ? '2026 · ' : ''}
-              {quiz.questions_count} CÂU
+              {quiz.level ?? t('common.ungraded')} · {quiz.hsk_version === '2026' ? '2026 · ' : ''}
+              {t('common.questionCount', { count: quiz.questions_count })}
             </Txt>
             <Txt variant="heading">{quiz.title}</Txt>
             {quiz.topic ? (
@@ -92,10 +98,10 @@ export function QuizCard({ quiz }: { quiz: QuizSummary }) {
         ) : null}
         <View className="flex-row items-center justify-between gap-3 border-t border-border pt-3">
           <Txt variant="small" className="flex-1 text-muted">
-            {quiz.host ? `Bởi ${quiz.host.user_name}` : 'Quiz mặc định'}
+            {quiz.host ? t('quiz.author', { name: quiz.host.user_name }) : t('common.defaultQuiz')}
           </Txt>
           <Txt variant="label" className="text-primary">
-            Luyện ngay →
+            {t('quiz.practiceNow')}
           </Txt>
         </View>
       </Card>

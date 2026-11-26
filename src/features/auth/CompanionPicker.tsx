@@ -1,3 +1,4 @@
+import { useT } from '@/store/settings';
 import { useRef, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { Button, Mascot, Notice, Txt } from '@/components/ui';
@@ -5,21 +6,22 @@ import { COMPANION_NAMES, type CompanionId } from '@/services/companion';
 import { useCompanion } from '@/store/companion';
 
 export function CompanionPicker({ onDone }: { onDone?: () => void }) {
+  const { t } = useT();
   const { companion, choose } = useCompanion();
   const [selected, setSelected] = useState<CompanionId | null>(companion);
   const [saving, setSaving] = useState(false);
-  const [error, setError] = useState('');
+  const [error, setError] = useState(false);
   const busy = useRef(false);
   async function confirm() {
     if (!selected || busy.current) return;
     busy.current = true;
     setSaving(true);
-    setError('');
+    setError(false);
     try {
       await choose(selected);
       onDone?.();
     } catch {
-      setError('Chưa lưu được bạn đồng hành. Hãy kiểm tra quyền lưu trữ và thử lại.');
+      setError(true);
     } finally {
       busy.current = false;
       setSaving(false);
@@ -27,7 +29,11 @@ export function CompanionPicker({ onDone }: { onDone?: () => void }) {
   }
   return (
     <View className="gap-4">
-      <View className="flex-row gap-3" accessibilityRole="radiogroup" accessibilityLabel="Chọn bạn đồng hành">
+      <View
+        className="flex-row gap-3"
+        accessibilityRole="radiogroup"
+        accessibilityLabel={t('companion.choose')}
+      >
         {(['ming', 'lan'] as const).map((id) => (
           <Pressable
             key={id}
@@ -45,24 +51,22 @@ export function CompanionPicker({ onDone }: { onDone?: () => void }) {
             <Mascot character={id} happy={selected === id} size={112} />
             <Txt variant="heading">{COMPANION_NAMES[id]}</Txt>
             <Txt variant="label" className={selected === id ? 'text-primary' : 'text-muted'}>
-              {selected === id ? '✓ Đã chọn' : 'Chọn bạn này'}
+              {selected === id ? t('companion.chosen') : t('companion.select')}
             </Txt>
           </Pressable>
         ))}
       </View>
       <View className="gap-2 rounded-lg bg-jade-soft p-5" accessibilityLiveRegion="polite">
         <Txt className="font-body-bold text-jade">
-          {selected
-            ? `Mình là ${COMPANION_NAMES[selected]}. Cùng học từng chút mỗi ngày nhé!`
-            : 'Bạn muốn học cùng ai?'}
+          {selected ? t('companion.intro', { name: COMPANION_NAMES[selected] }) : t('companion.question')}
         </Txt>
         <Txt variant="small" className="text-muted">
-          Cả hai đều đồng hành cùng bạn trong cùng các bài luyện. Bạn có thể đổi lại bất cứ lúc nào.
+          {t('companion.either')}
         </Txt>
       </View>
-      {error ? <Notice message={error} /> : null}
+      {error ? <Notice message={t('companion.saveFailed')} /> : null}
       <Button
-        title={selected ? `Đồng hành cùng ${COMPANION_NAMES[selected]}` : 'Chọn một bạn để tiếp tục'}
+        title={selected ? t('companion.with', { name: COMPANION_NAMES[selected] }) : t('companion.pickFirst')}
         disabled={!selected}
         loading={saving}
         onPress={() => {

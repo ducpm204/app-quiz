@@ -1,0 +1,28 @@
+export const home = {
+  'home.greeting': 'Xin chào, {name}',
+  'home.title': 'Học tiếng Trung.\nVững từng cấp độ.',
+  'home.description': 'Luyện chữ Hán và pinyin. Chọn bộ HSK và cấp độ phù hợp, làm bài rồi xem lại đáp án.',
+  'home.withCompanion': '{name} học cùng bạn',
+  'home.createHint': 'Soạn câu hỏi bằng tiếng Trung, thêm hướng dẫn tiếng Việt để cùng nhau luyện tập.',
+  'home.create': '＋ Tạo bài luyện tập',
+  'home.searchLabel': 'Tìm bài luyện tiếng Trung',
+  'home.searchPlaceholder': 'Nhập tên bài luyện tập…',
+  'home.search': 'Tìm kiếm',
+  'home.newHsk': 'HSK mới · 2026',
+  'home.hsk20Hint':
+    'HSK 2.0 có 6 cấp độ. Số từ lũy kế: 150 · 300 · 600 · 1.200 · 2.500 · 5.000. Mỗi cấp bao gồm từ của các cấp trước.',
+  'home.hsk2026Hint':
+    'Bắt đầu với cấp 0 nhập môn, rồi luyện HSK1–6. Cấp 0 là bộ từ cơ bản riêng của app, không phải cấp HSK chính thức. Bài luyện tập trung vào chữ Hán và pinyin.',
+  'home.mine': 'Bài của tôi',
+  'home.myQuizzes': 'Góc sáng tạo của bạn',
+  'home.results': 'Kết quả tìm kiếm',
+  'home.recent': 'Mới được chia sẻ',
+  'home.quizCount': 'Số bài luyện: {count}',
+  'home.refreshLibrary': 'Làm mới thư viện',
+  'home.refresh': 'Làm mới',
+  'home.firstQuiz': 'Tạo bài luyện đầu tiên',
+  'home.noQuizzes': 'Chưa tìm thấy bài luyện',
+  'home.firstQuizHint': 'Tạo câu hỏi, chọn đáp án đúng và chia sẻ bài luyện tập của bạn.',
+  'home.noQuizzesHint': 'Thử tên khác, đổi cấp độ hoặc tạo một bài luyện mới.',
+  'home.newQuiz': 'Tạo bài luyện mới',
+};

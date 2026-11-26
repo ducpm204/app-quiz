@@ -1,3 +1,4 @@
+import { useT } from '@/store/settings';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
@@ -6,6 +7,7 @@ import { useTakeHistory } from './hooks';
 import { LoadingQuiz, QuizError } from './components';
 
 export default function HistoryScreen() {
+  const { t } = useT();
   const [page, setPage] = useState(1);
   const result = useTakeHistory(page);
   return (
@@ -13,13 +15,13 @@ export default function HistoryScreen() {
       <Brand />
       <View className="gap-2">
         <Txt variant="label" className="text-jade">
-          MỖI LẦN THỬ, MỘT BƯỚC TIẾN
+          {t('history.tagline')}
         </Txt>
-        <Txt variant="title">Hành trình của bạn</Txt>
-        <Txt className="text-muted">Tiếp tục bài đang làm hoặc xem lại những điều đã học.</Txt>
+        <Txt variant="title">{t('history.title')}</Txt>
+        <Txt className="text-muted">{t('history.description')}</Txt>
       </View>
       <Button
-        title="Làm mới lịch sử"
+        title={t('history.refresh')}
         secondary
         onPress={() => {
           void result.refetch();
@@ -40,34 +42,44 @@ export default function HistoryScreen() {
             <Pressable
               key={take.id}
               accessibilityRole="button"
-              accessibilityLabel={`${take.finished_at ? 'Xem kết quả' : 'Tiếp tục'} ${take.quiz.title}`}
+              accessibilityLabel={t(take.finished_at ? 'history.openResult' : 'history.resumeQuiz', {
+                title: take.quiz.title,
+              })}
               onPress={() => router.push({ pathname: '/take/[id]', params: { id: String(take.id) } })}
             >
               <Card>
                 <Txt variant="label" className={take.finished_at ? 'text-jade' : 'text-gold'}>
-                  {take.finished_at ? 'ĐÃ HOÀN THÀNH' : 'ĐANG LUYỆN TẬP'}
+                  {take.finished_at ? t('history.finished') : t('history.inProgress')}
                 </Txt>
                 <Txt variant="heading">{take.quiz.title}</Txt>
                 <View className="flex-row items-center justify-between gap-3">
                   <Txt variant="small" className="text-muted">
                     {take.finished_at
-                      ? `${take.correct_count}/${take.total_questions} câu đúng · ${take.score}/${take.max_score} điểm`
-                      : `${take.answered_count}/${take.total_questions} câu đã lưu`}
+                      ? `${t('common.correctCount', { correct: take.correct_count, total: take.total_questions })} · ${t('common.score', { score: take.score, max: take.max_score })}`
+                      : t('common.savedCount', {
+                          answered: take.answered_count,
+                          total: take.total_questions,
+                        })}
                   </Txt>
                   <Txt variant="label" className="text-primary">
-                    {take.finished_at ? 'Xem lại →' : 'Tiếp tục →'}
+                    {take.finished_at ? t('history.view') : t('history.resume')}
                   </Txt>
                 </View>
               </Card>
             </Pressable>
           ))}
           <View className="flex-row items-center justify-between gap-3">
-            <Button title="← Trước" secondary disabled={page <= 1} onPress={() => setPage((p) => p - 1)} />
+            <Button
+              title={t('common.previous')}
+              secondary
+              disabled={page <= 1}
+              onPress={() => setPage((p) => p - 1)}
+            />
             <Txt variant="small">
               {page}/{result.data.meta.last_page}
             </Txt>
             <Button
-              title="Sau →"
+              title={t('common.next')}
               secondary
               disabled={page >= result.data.meta.last_page}
               onPress={() => setPage((p) => p + 1)}
@@ -76,9 +88,9 @@ export default function HistoryScreen() {
         </>
       ) : (
         <Card>
-          <Txt variant="heading">Chưa có lượt luyện tập</Txt>
-          <Txt className="text-muted">Chọn một bài luyện tiếng Trung trong thư viện để bắt đầu.</Txt>
-          <Button title="Khám phá bài luyện" onPress={() => router.navigate('/home')} />
+          <Txt variant="heading">{t('history.empty')}</Txt>
+          <Txt className="text-muted">{t('history.emptyHint')}</Txt>
+          <Button title={t('history.browse')} onPress={() => router.navigate('/home')} />
         </Card>
       )}
     </Screen>

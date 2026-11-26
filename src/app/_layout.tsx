@@ -1,4 +1,5 @@
 import '../../global.css';
+import { SettingsProvider, useSettings, useT } from '@/store/settings';
 import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
@@ -30,22 +31,26 @@ export default function RootLayout() {
   return (
     <SafeAreaProvider>
       <ThemeVars>
-        <CompanionProvider>
-          <AppEntry />
-        </CompanionProvider>
+        <SettingsProvider>
+          <CompanionProvider>
+            <AppEntry />
+          </CompanionProvider>
+        </SettingsProvider>
       </ThemeVars>
     </SafeAreaProvider>
   );
 }
 
 function AppEntry() {
+  const { t } = useT();
+  const { hydrated } = useSettings();
   const { companion, loading } = useCompanion();
   const { colors, isDark } = useTheme();
-  if (loading)
+  if (loading || !hydrated)
     return (
       <Screen>
         <Brand />
-        <ActivityIndicator color={colors.primary} accessibilityLabel="Đang tải bạn đồng hành" />
+        <ActivityIndicator color={colors.primary} accessibilityLabel={t('app.loadingCompanion')} />
       </Screen>
     );
   return (
@@ -63,6 +68,7 @@ function AppEntry() {
 }
 
 function Navigator() {
+  const { t } = useT();
   const { user, loading, restoreError, restore, signOut } = useSession();
   const { colors, isDark } = useTheme();
   if (loading || restoreError)
@@ -71,18 +77,18 @@ function Navigator() {
         <StatusBar style={isDark ? 'light' : 'dark'} />
         <Brand />
         <Mascot />
-        <Txt variant="heading">Chào bạn, 好久不见!</Txt>
+        <Txt variant="heading">{t('app.welcomeBack')}</Txt>
         {restoreError ? (
           <>
-            <Notice message={restoreError} />
+            <Notice message={t('app.restoreFailed')} />
             <Button
-              title="Thử kết nối lại"
+              title={t('app.reconnect')}
               onPress={() => {
                 void restore();
               }}
             />
             <Button
-              title="Đăng nhập tài khoản khác"
+              title={t('app.otherAccount')}
               secondary
               onPress={() => {
                 void signOut().catch(() => {});
@@ -90,7 +96,7 @@ function Navigator() {
             />
           </>
         ) : (
-          <ActivityIndicator color={colors.primary} accessibilityLabel="Đang khôi phục phiên đăng nhập" />
+          <ActivityIndicator color={colors.primary} accessibilityLabel={t('app.restoring')} />
         )}
       </Screen>
     );
@@ -106,8 +112,8 @@ function Navigator() {
         >
           <Stack.Protected guard={!user}>
             <Stack.Screen name="index" options={{ title: 'Quiz ZH' }} />
-            <Stack.Screen name="login" options={{ title: 'Đăng nhập · Quiz ZH' }} />
-            <Stack.Screen name="register" options={{ title: 'Tạo tài khoản · Quiz ZH' }} />
+            <Stack.Screen name="login" options={{ title: `${t('auth.signIn')} · Quiz ZH` }} />
+            <Stack.Screen name="register" options={{ title: `${t('auth.signUp')} · Quiz ZH` }} />
           </Stack.Protected>
           <Stack.Protected guard={!!user}>
             <Stack.Screen name="(tabs)" />
