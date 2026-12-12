@@ -51,7 +51,7 @@ export function LevelFilter({
           aria-pressed={level === value}
           onPress={() => onChange(level)}
           className={
-            'min-h-11 min-w-14 items-center justify-center rounded-pill border px-3 py-2 ' +
+            'min-h-12 min-w-14 items-center justify-center rounded-base border px-3 py-2 ' +
             (level === value ? 'border-primary bg-primary-soft' : 'border-border bg-surface')
           }
         >

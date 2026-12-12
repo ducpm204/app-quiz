@@ -3,6 +3,7 @@ import { Platform } from 'react-native';
 
 import { createApiClient, type TokenStorage } from './client';
 import { createQuizApi } from './quiz';
+import { createDialogueApi } from './dialogue';
 import { API_BASE_URL, API_TIMEOUT_MS } from '@/config/api';
 
 export { API_BASE_URL, API_TIMEOUT_MS } from '@/config/api';
@@ -30,6 +31,8 @@ const storage: TokenStorage = {
 
 export const api = createApiClient(API_BASE_URL, storage, API_TIMEOUT_MS);
 export const quizApi = createQuizApi(api.request);
+export const dialogueApi = createDialogueApi(api.request);
+export * from './dialogue-types';
 export * from './quiz-types';
 export { apiErrorMessage } from './errors';
 export { ApiError, type User, type Credentials, type Registration, type FieldErrors } from './client';

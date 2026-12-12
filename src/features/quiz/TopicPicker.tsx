@@ -35,7 +35,7 @@ export default function TopicPicker({
                   disabled={disabled}
                   onPress={() => onChange(topic.id)}
                   className={
-                    'min-h-11 justify-center rounded-pill border px-4 py-2 ' +
+                    'min-h-12 justify-center rounded-base border px-4 py-2 ' +
                     (selected ? 'border-primary bg-primary-soft' : 'border-border bg-surface')
                   }
                 >

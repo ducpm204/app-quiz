@@ -140,17 +140,22 @@ export function parseTake(value: unknown): TakeDetail {
   });
   return { ...summary, questions: review };
 }
-function page<T>(value: Record<string, unknown>, parse: (v: unknown) => T): Page<T> {
+function page<T>(
+  value: Record<string, unknown>,
+  key: 'quizzes' | 'takes',
+  parse: (v: unknown) => T,
+): Page<T> {
+  const items = value[key] ?? value.data;
   const meta = object(value.meta);
   if (
-    !Array.isArray(value.data) ||
+    !Array.isArray(items) ||
     !integer(meta.current_page, 1) ||
     !integer(meta.last_page, 1) ||
     !integer(meta.total)
   )
     invalid();
   return {
-    data: value.data.map(parse),
+    data: items.map(parse),
     meta: { current_page: meta.current_page, last_page: meta.last_page, total: meta.total },
   };
 }
@@ -158,7 +163,8 @@ function page<T>(value: Record<string, unknown>, parse: (v: unknown) => T): Page
 export function createQuizApi(request: Request) {
   return {
     async topics(): Promise<QuizTopic[]> {
-      const { data } = await request('/topics');
+      const body = await request('/topics');
+      const data = body.topics ?? body.data;
       if (!Array.isArray(data)) invalid();
       const topics = data.map((item) => {
         const topic = object(item);
@@ -188,21 +194,25 @@ export function createQuizApi(request: Request) {
       if (filters.mine) query.set('mine', '1');
       if (filters.common) query.set('common', '1');
       query.set('page', String(filters.page ?? 1));
-      return page(await request(`/quizzes?${query}`), quiz);
+      return page(await request(`/quizzes?${query}`), 'quizzes', quiz);
     },
     async detail(quizId: number) {
-      return parseQuiz((await request(`/quizzes/${id(quizId)}`)).data);
+      const body = await request(`/quizzes/${id(quizId)}`);
+      return parseQuiz(body.quiz ?? body.data);
     },
     async create(input: CreateQuizInput) {
-      return parseQuiz((await request('/quizzes', 'POST', input)).data);
+      const body = await request('/quizzes', 'POST', input);
+      return parseQuiz(body.quiz ?? body.data);
     },
     async start(quizId: number) {
-      const v = object((await request(`/quizzes/${id(quizId)}/takes`, 'POST')).data);
+      const body = await request(`/quizzes/${id(quizId)}/takes`, 'POST');
+      const v = object(body.take ?? body.data);
       if (!integer(v.id, 1)) invalid();
       return v.id;
     },
     async take(takeId: number) {
-      return parseTake((await request(`/takes/${id(takeId)}`)).data);
+      const body = await request(`/takes/${id(takeId)}`);
+      return parseTake(body.take ?? body.data);
     },
     async answer(takeId: number, questionId: number, answerId: number) {
       await request(`/takes/${id(takeId)}/answers`, 'POST', {
@@ -211,10 +221,11 @@ export function createQuizApi(request: Request) {
       });
     },
     async finish(takeId: number) {
-      return parseTake((await request(`/takes/${id(takeId)}/finish`, 'PUT')).data);
+      const body = await request(`/takes/${id(takeId)}/finish`, 'PUT');
+      return parseTake(body.take ?? body.data);
     },
     async history(pageNumber = 1) {
-      return page(await request(`/takes?page=${pageNumber}`), take);
+      return page(await request(`/takes?page=${pageNumber}`), 'takes', take);
     },
   };
 }

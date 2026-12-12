@@ -65,7 +65,6 @@ Set `EXPO_PUBLIC_API_URL` in the matching EAS environment (development, preview 
 
 Source-app recording, HMAC signing, mock API, multilingual screens and custom native workarounds are not enabled: the current backend and screens do not use them. No native Android/iOS directories are committed; Expo plugins generate their configuration during prebuild.
 
-
 ## GitHub Pages
 
 `.github/workflows/node.js.yml` checks pull requests and deploys successful builds on `main`.
@@ -86,7 +85,6 @@ GitHub Pages hosts the frontend only; the API must be deployed separately.
 
 References: [GitHub Pages workflows](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages)
 and [Expo web publishing](https://docs.expo.dev/guides/publishing-websites/).
-
 
 ## Learning companion
 

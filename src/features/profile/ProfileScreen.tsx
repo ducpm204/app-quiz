@@ -56,7 +56,7 @@ export default function ProfileScreen() {
       <Card className="items-center gap-2.5">
         <Mascot happy size={124} />
         <Txt variant="heading">{user?.first_name || user?.user_name}</Txt>
-        <View className="rounded-md bg-jade-soft px-3.5 py-[7px]">
+        <View className="rounded-md bg-jade-soft px-3 py-2">
           <Txt variant="label" className="text-jade">
             {t('profile.welcome')}
           </Txt>

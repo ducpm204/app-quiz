@@ -1,6 +1,6 @@
 export const home = {
   'home.greeting': 'Xin chào, {name}',
-  'home.title': 'Học tiếng Trung.\nVững từng cấp độ.',
+  'home.title': 'Bài luyện tiếng Trung',
   'home.description': 'Luyện chữ Hán và pinyin. Chọn bộ HSK và cấp độ phù hợp, làm bài rồi xem lại đáp án.',
   'home.withCompanion': '{name} học cùng bạn',
   'home.createHint': 'Soạn câu hỏi bằng tiếng Trung, thêm hướng dẫn tiếng Việt để cùng nhau luyện tập.',

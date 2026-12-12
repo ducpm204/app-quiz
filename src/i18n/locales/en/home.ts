@@ -1,6 +1,6 @@
 export const home = {
   'home.greeting': 'Hello, {name}',
-  'home.title': 'Learn Chinese.\nBuild skills at every level.',
+  'home.title': 'Chinese practice',
   'home.description':
     'Practice Chinese characters and pinyin. Pick an HSK curriculum and level, then take a quiz and review your answers.',
   'home.withCompanion': 'Learn with {name}',

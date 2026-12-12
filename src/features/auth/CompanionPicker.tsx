@@ -44,7 +44,7 @@ export function CompanionPicker({ onDone }: { onDone?: () => void }) {
             disabled={saving}
             onPress={() => setSelected(id)}
             className={
-              'min-w-0 flex-1 items-center gap-3 rounded-lg border-2 px-2 py-5 ' +
+              'min-w-0 flex-1 items-center gap-3 rounded-base border px-2 py-5 ' +
               (selected === id ? 'border-primary bg-primary-soft' : 'border-border bg-surface')
             }
           >

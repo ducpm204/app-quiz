@@ -120,6 +120,7 @@ function Navigator() {
             <Stack.Screen name="quiz/create" />
             <Stack.Screen name="quiz/[id]" />
             <Stack.Screen name="take/[id]" />
+            <Stack.Screen name="dialogue/[slug]" />
           </Stack.Protected>
         </Stack>
       </QuizQueryProvider>

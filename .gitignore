@@ -65,3 +65,8 @@ example
 # generated native folders
 /ios
 /android
+
+# Local design review artifacts
+/.impeccable/review/
+/.taste-skill/
+/.unslop-anything/review/

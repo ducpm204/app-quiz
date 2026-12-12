@@ -59,7 +59,7 @@ export default function TakeScreen({ id }: { id: number }) {
         aria-valuemax={take.total_questions}
         aria-valuenow={answered}
         accessibilityLabel={t('take.answeredCount')}
-        className="h-2 overflow-hidden rounded-pill bg-border"
+        className="h-2 overflow-hidden rounded-base bg-border"
       >
         <View className="h-full bg-jade" style={{ width: `${(answered / take.total_questions) * 100}%` }} />
       </View>
@@ -79,7 +79,7 @@ export default function TakeScreen({ id }: { id: number }) {
               answer.reset();
             }}
             className={
-              'h-11 min-w-11 items-center justify-center rounded-xl border px-2 ' +
+              'h-12 min-w-12 items-center justify-center rounded-base border px-2 ' +
               (current === i
                 ? 'border-primary bg-primary-soft'
                 : q.selected_answer_id !== null
@@ -250,7 +250,7 @@ function TakeResult({ take }: { take: TakeDetail }) {
             aria-pressed={filter === value}
             onPress={() => setFilter(value)}
             className={
-              'min-h-11 justify-center rounded-pill border px-4 py-2 ' +
+              'min-h-12 justify-center rounded-base border px-4 py-2 ' +
               (filter === value ? 'border-jade bg-jade-soft' : 'border-border bg-surface')
             }
           >

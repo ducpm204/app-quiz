@@ -55,7 +55,7 @@ test('topic catalog is loaded from the API and malformed catalogs are rejected',
   const topic = { id: 2, name: 'Travel', slug: 'travel' };
   const api = createQuizApi(async (path) => {
     assert.equal(path, '/topics');
-    return { data: [topic] };
+    return { topics: [topic], status_code: 200 };
   });
   assert.deepEqual(await api.topics(), [topic]);
   assert.deepEqual(await createQuizApi(async () => ({ data: [] })).topics(), []);
@@ -102,7 +102,7 @@ test('library filters are encoded and creation uses the agreed authenticated API
   const calls = [];
   const api = createQuizApi(async (...args) => {
     calls.push(args);
-    return args[1] === 'POST' ? { data: quiz } : { data: [quiz], meta };
+    return args[1] === 'POST' ? { quiz, status_code: 201 } : { quizzes: [quiz], meta, status_code: 200 };
   });
   const page = await api.list({ q: '  你好 & quiz  ', level: 'HSK1', mine: true, page: 2 });
   const query = new URL(calls[0][0], 'https://example.test').searchParams;
@@ -133,15 +133,15 @@ test('playing and retrying uses server IDs, POST saves and PUT finishes', async 
     const path = args[0];
     if (path.endsWith('/finish'))
       return {
-        data: {
+        take: {
           ...take,
           status: 'completed',
           finished_at: '2026-10-19T00:01:00Z',
           questions: [{ ...take.questions[0], correct_answer_id: 3 }],
         },
       };
-    if (path.endsWith('/answers')) return { data: { id: 1 } };
-    return { data: take };
+    if (path.endsWith('/answers')) return { take_answer: { id: 1 }, status_code: 200 };
+    return { take, status_code: 200 };
   });
   assert.equal(await api.start(1), 9);
   assert.equal((await api.take(9)).questions[0].selected_answer_id, 4);
@@ -197,7 +197,7 @@ test('attempt parser rejects leaked answer keys before finish and choices from a
 test('history validates pagination and parses only the signed-in users take summaries', async () => {
   const api = createQuizApi(async (path) => {
     assert.equal(path, '/takes?page=2');
-    return { data: [take], meta };
+    return { takes: [take], meta, status_code: 200 };
   });
   assert.equal((await api.history(2)).data[0].quiz.title, 'Chào hỏi');
   await assert.rejects(

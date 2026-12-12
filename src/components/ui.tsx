@@ -1,4 +1,3 @@
-import { useT } from '@/store/settings';
 import { Image } from 'expo-image';
 import { twMerge } from 'tailwind-merge';
 import type { PropsWithChildren } from 'react';
@@ -18,6 +17,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { useTheme } from '@/theme';
+import { StudyBackground } from '@/theme/StudyBackground';
 import { useCompanion } from '@/store/companion';
 import { COMPANION_NAMES, type CompanionId } from '@/services/companion';
 
@@ -48,9 +48,10 @@ export function Txt({
 export function Screen({ children }: PropsWithChildren) {
   return (
     <SafeAreaView className="flex-1 bg-bg">
+      <StudyBackground />
       <KeyboardAvoidingView className="flex-1" behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-        <ScrollView keyboardShouldPersistTaps="handled" contentContainerClassName="flex-grow p-6 pb-10">
-          <View className="w-full max-w-[560px] gap-6 self-center">{children}</View>
+        <ScrollView keyboardShouldPersistTaps="handled" contentContainerClassName="flex-grow p-5 pb-8">
+          <View className="w-full max-w-[560px] gap-5 self-center">{children}</View>
         </ScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>
@@ -61,29 +62,24 @@ export function Card({ style, className, ...props }: ViewProps) {
   return (
     <View
       {...props}
-      className={twMerge('gap-4 rounded-lg border border-border bg-surface p-6', className)}
+      className={twMerge('gap-4 rounded-lg border border-border bg-surface p-5', className)}
       style={style}
     />
   );
 }
 
 export function Brand() {
-  const { t } = useT();
   return (
     <View className="flex-row items-center gap-2.5">
       <Image
         source={require('@/assets/images/icon.png')}
-        style={{ width: 38, height: 38, borderRadius: 12 }}
+        style={{ width: 38, height: 38, borderRadius: 8 }}
         accessible={false}
+        alt=""
       />
       <Txt variant="heading">
         Quiz<Text className="text-primary"> ZH</Text>
       </Txt>
-      <View className="ml-auto rounded-pill bg-jade-soft px-2.5 py-[5px]">
-        <Txt variant="label" className="text-jade">
-          {t('common.learnChinese')}
-        </Txt>
-      </View>
     </View>
   );
 }
@@ -148,7 +144,7 @@ export function Button({
       disabled={disabled || loading}
       onPress={onPress}
       className={
-        'min-h-14 items-center justify-center rounded-[18px] border px-5 py-3.5 active:opacity-80 disabled:opacity-60 ' +
+        'min-h-12 items-center justify-center rounded-base border px-4 py-3 active:opacity-80 disabled:opacity-60 ' +
         (secondary ? 'border-border bg-surface' : 'border-primary bg-primary')
       }
     >
@@ -182,7 +178,7 @@ export function Field({
       </Txt>
       <View
         className={
-          'min-h-14 flex-row items-center rounded-base border bg-surface ' +
+          'min-h-12 flex-row items-center rounded-base border bg-surface ' +
           (error ? 'border-danger' : 'border-border')
         }
       >
@@ -190,7 +186,7 @@ export function Field({
           {...props}
           accessibilityLabel={label}
           placeholderTextColor={colors.muted}
-          className="min-w-0 flex-1 px-4 py-3.5 font-body text-base text-ink"
+          className="min-w-0 flex-1 px-4 py-3 font-body text-base text-ink"
           style={style}
         />
         {suffix}

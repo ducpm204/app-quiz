@@ -13,6 +13,7 @@ const tokens = [
   'gold-soft',
   'danger',
   'on-primary',
+  'nav',
 ];
 
 /** @type {import('tailwindcss').Config} */
@@ -28,11 +29,10 @@ module.exports = {
         display: ['ManropeExtraBold'],
       },
       borderRadius: {
-        base: '16px',
-        md: '20px',
-        lg: '24px',
-        xl: '28px',
-        pill: '999px',
+        base: '6px',
+        md: '6px',
+        lg: '8px',
+        xl: '8px',
       },
     },
   },

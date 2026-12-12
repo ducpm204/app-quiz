@@ -30,7 +30,6 @@
       "permissions": ["android.permission.INTERNET"],
       "blockedPermissions": [
         "android.permission.CAMERA",
-        "android.permission.RECORD_AUDIO",
         "android.permission.READ_MEDIA_IMAGES",
         "android.permission.READ_MEDIA_VIDEO"
       ]
@@ -50,13 +49,13 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#FBF7F0",
+          "backgroundColor": "#FCFEF5",
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 180,
           "resizeMode": "contain",
           "dark": {
             "image": "./assets/images/splash-icon.png",
-            "backgroundColor": "#120D0B"
+            "backgroundColor": "#111A15"
           }
         }
       ],
@@ -72,14 +71,28 @@
       ],
       "expo-asset",
       "expo-font",
-      ["expo-localization", { "supportedLocales": ["vi", "en", "zh-CN"] }]
+      [
+        "expo-localization",
+        {
+          "supportedLocales": ["vi", "en", "zh-CN"]
+        }
+      ],
+      [
+        "expo-audio",
+        {
+          "microphonePermission": "Cho phép Quiz ZH dùng mic để bạn thu giọng và luyện hội thoại.",
+          "recordAudioAndroid": true,
+          "enableBackgroundPlayback": false,
+          "enableBackgroundRecording": false
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
     },
-    "backgroundColor": "#FBF7F0",
-    "primaryColor": "#C8102E",
+    "backgroundColor": "#FCFEF5",
+    "primaryColor": "#24563E",
     "description": "Quiz ZH - Cùng Ming và Lan học và luyện tập tiếng Trung mỗi ngày.",
     "extra": {
       "router": {

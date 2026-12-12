@@ -2,11 +2,9 @@ import { useT } from '@/store/settings';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
-import { Brand, Button, Card, Field, Mascot, Screen, Txt } from '@/components/ui';
+import { Brand, Button, Card, Field, Screen, Txt } from '@/components/ui';
 import type { HskLevel, HskVersion } from '@/services/api';
 import { useSession } from '@/store/session';
-import { useCompanion } from '@/store/companion';
-import { COMPANION_NAMES } from '@/services/companion';
 import { LevelFilter, LoadingQuiz, QuizCard, QuizError } from '@/features/quiz/components';
 import TopicPicker from '@/features/quiz/TopicPicker';
 import { useQuizzes } from '@/features/quiz/hooks';
@@ -14,7 +12,6 @@ import { useQuizzes } from '@/features/quiz/hooks';
 export default function HomeScreen() {
   const { t } = useT();
   const { user } = useSession();
-  const { companion } = useCompanion();
   const [search, setSearch] = useState('');
   const [q, setQuery] = useState('');
   const [level, setLevel] = useState<HskLevel | undefined>('HSK0');
@@ -36,23 +33,12 @@ export default function HomeScreen() {
         <Txt variant="label" className="text-jade">
           {t('home.greeting', { name: user?.first_name || user?.user_name || '' })}
         </Txt>
-        <Txt variant="title">{t('home.title')}</Txt>
+        <Txt variant="heading">{t('home.title')}</Txt>
         <Txt className="text-muted">{t('home.description')}</Txt>
       </View>
-      <Card className="gap-3 bg-primary-soft p-5">
-        <View className="flex-row items-center gap-2">
-          <View className="flex-1 gap-2">
-            <Txt variant="heading" className="text-primary">
-              {t('home.withCompanion', { name: COMPANION_NAMES[companion ?? 'ming'] })}
-            </Txt>
-            <Txt variant="small" className="text-muted">
-              {t('home.createHint')}
-            </Txt>
-          </View>
-          <Mascot happy size={100} />
-        </View>
+      <View className="gap-3 border-b border-border pb-5">
         <Button title={t('home.create')} onPress={() => router.push('/quiz/create')} />
-      </Card>
+      </View>
       <View className="gap-3">
         <TopicPicker
           value={topicId}
@@ -159,7 +145,7 @@ export default function HomeScreen() {
           onPress={() => {
             void result.refetch();
           }}
-          className="min-h-11 justify-center px-3"
+          className="min-h-12 justify-center px-3"
         >
           <Txt variant="label" className="text-primary">
             {t('home.refresh')}

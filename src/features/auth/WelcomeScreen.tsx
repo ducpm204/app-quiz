@@ -17,7 +17,7 @@ export default function WelcomeScreen() {
       <Brand />
       <LocaleSelect />
       <View className="items-center gap-2 rounded-xl bg-primary-soft p-6">
-        <View className="rounded-md bg-surface px-3.5 py-[7px]">
+        <View className="rounded-md bg-surface px-3 py-2">
           <Txt variant="label" className="text-primary">
             {t('welcome.intro', { name: COMPANION_NAMES[companion ?? 'ming'] })}
           </Txt>

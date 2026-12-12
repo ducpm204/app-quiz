@@ -13,7 +13,7 @@ const json = (body, status = 200) => Response.json(body, { status });
 
 test('quiz mutations share token rotation and preserve their method and body on retry', async (t) => {
   const fixture = setup(t, (call) => {
-    if (call.path === '/api/v1/refresh') return json({ data: { token: 'rotated', userInfo: user } });
+    if (call.path === '/api/v1/refresh') return json({ token: 'rotated', userInfo: user, status_code: 200 });
     return call.headers.Authorization === 'Bearer old-token'
       ? json({ message: 'Unauthenticated.', status_code: 500 })
       : json({ data: { id: 9 } });
@@ -53,11 +53,7 @@ function setup(t, respond, initialToken = 'old-token') {
 }
 
 test('login uses username credentials and persists only the JWT', async (t) => {
-  const fixture = setup(
-    t,
-    () => json({ data: { token: 'new-token', userInfo: user, status_code: 200 } }),
-    null,
-  );
+  const fixture = setup(t, () => json({ token: 'new-token', userInfo: user, status_code: 200 }), null);
   assert.equal((await fixture.api.login({ user_name: 'student', password: 'secret123' })).id, 7);
   assert.equal(fixture.token(), 'new-token');
   assert.equal(fixture.calls[0].path, '/api/v1/auth/login');
@@ -74,10 +70,8 @@ test('registration uses the public route and does not create a session', async (
     () =>
       json(
         {
-          data: {
-            user: { ...user, password_hash: 'hidden' },
-            status_code: 201,
-          },
+          user: { ...user, password_hash: 'hidden' },
+          status_code: 201,
         },
         201,
       ),
@@ -138,7 +132,7 @@ test('concurrent profile requests share one refresh', async (t) => {
     if (path.endsWith('/refresh')) return json({ data: { token: 'rotated', userInfo: user } });
     return headers.Authorization === 'Bearer old-token'
       ? json({ status_code: 401, message: 'Expired' })
-      : json({ data: { user } });
+      : json({ user, status_code: 200 });
   });
   const result = await Promise.all([fixture.api.profile(), fixture.api.profile(), fixture.api.profile()]);
   assert.deepEqual(

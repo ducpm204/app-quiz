@@ -37,7 +37,7 @@ export function LocaleSelect() {
             disabled={saving}
             onPress={() => void select(option)}
             className={
-              'min-h-11 justify-center rounded-pill border px-4 py-2 ' +
+              'min-h-12 justify-center rounded-base border px-4 py-2 ' +
               (locale === option ? 'border-primary bg-primary-soft' : 'border-border bg-surface')
             }
           >

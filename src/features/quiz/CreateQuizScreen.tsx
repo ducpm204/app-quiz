@@ -125,7 +125,7 @@ export function CreateQuizScreen() {
         accessibilityLabel={t('create.leave')}
         disabled={busy}
         onPress={() => (router.canGoBack() ? router.back() : router.replace('/(tabs)/home'))}
-        className="min-h-11 justify-center"
+        className="min-h-12 justify-center"
       >
         <Txt className="font-body-bold text-primary">{t('common.back')}</Txt>
       </Pressable>
@@ -213,7 +213,7 @@ export function CreateQuizScreen() {
                   setDraft((prev) => ({ ...prev, level }));
                 }}
                 className={
-                  'min-h-11 justify-center rounded-pill border px-4 py-2 ' +
+                  'min-h-12 justify-center rounded-base border px-4 py-2 ' +
                   (draft.level === level ? 'border-jade bg-jade-soft' : 'border-border bg-surface')
                 }
               >
@@ -251,7 +251,7 @@ export function CreateQuizScreen() {
                 disabled={busy}
                 onPress={() => setActive(i)}
                 className={
-                  'min-h-11 min-w-11 items-center justify-center rounded-xl border ' +
+                  'min-h-12 min-w-12 items-center justify-center rounded-base border ' +
                   (active === i ? 'border-primary bg-primary-soft' : 'border-border bg-surface')
                 }
               >
@@ -269,7 +269,7 @@ export function CreateQuizScreen() {
                   accessibilityRole="button"
                   accessibilityLabel={t('create.deleteQuestionNumber', { number: active + 1 })}
                   disabled={busy}
-                  className="min-h-11 justify-center"
+                  className="min-h-12 justify-center"
                   onPress={() =>
                     setConfirmation({
                       title: t('create.deleteQuestionTitle'),
@@ -330,7 +330,7 @@ export function CreateQuizScreen() {
                       aria-checked={question.correct === i}
                       disabled={busy}
                       onPress={() => updateQuestion({ correct: i })}
-                      className="min-h-11 flex-row items-center gap-2 py-2"
+                      className="min-h-12 flex-row items-center gap-2 py-2"
                     >
                       <Txt className={question.correct === i ? 'font-body-bold text-jade' : 'text-muted'}>
                         {question.correct === i ? t('create.isCorrect') : t('create.setCorrect')}
@@ -341,7 +341,7 @@ export function CreateQuizScreen() {
                         accessibilityRole="button"
                         accessibilityLabel={t('create.removeAnswer', { letter: String.fromCharCode(65 + i) })}
                         disabled={busy}
-                        className="min-h-11 justify-center"
+                        className="min-h-12 justify-center"
                         onPress={() =>
                           setConfirmation({
                             title: t('create.deleteAnswerTitle'),

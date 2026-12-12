@@ -26,6 +26,10 @@ const record = (value: unknown): Record<string, unknown> =>
     ? (value as Record<string, unknown>)
     : {};
 
+function authPayload(body: Record<string, unknown>) {
+  return 'data' in body ? record(body.data) : body;
+}
+
 function parseUser(value: unknown): User {
   const data = record(value);
   if (
@@ -92,7 +96,7 @@ export function createApiClient(baseUrl: string, storage: TokenStorage, timeoutM
       const current = await getToken();
       if (!current) throw ApiError.localized('api.loginRequired', 401);
       try {
-        const result = parseSession(record((await post('/refresh', undefined, current)).data));
+        const result = parseSession(authPayload(await post('/refresh', undefined, current)));
         if (revision !== expectedRevision) throw ApiError.localized('api.sessionChanged', 401);
         await saveToken(result.token);
       } catch (error) {
@@ -133,7 +137,7 @@ export function createApiClient(baseUrl: string, storage: TokenStorage, timeoutM
     request,
     getToken,
     async profile(): Promise<User> {
-      return parseUser(record((await request('/auth/profile')).data).user);
+      return parseUser(authPayload(await request('/auth/profile')).user);
     },
     refresh,
     onExpired(listener: () => void) {
@@ -143,13 +147,13 @@ export function createApiClient(baseUrl: string, storage: TokenStorage, timeoutM
       };
     },
     async login(input: Credentials): Promise<User> {
-      const result = parseSession(record((await post('/auth/login', input)).data));
+      const result = parseSession(authPayload(await post('/auth/login', input)));
       revision++;
       await saveToken(result.token);
       return result.user;
     },
     async register(input: Registration): Promise<User> {
-      return parseUser(record((await post('/auth/register', input)).data).user);
+      return parseUser(authPayload(await post('/auth/register', input)).user);
     },
     async logout(): Promise<void> {
       revision++;

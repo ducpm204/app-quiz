@@ -5,6 +5,7 @@ import { onboarding } from './onboarding.ts';
 import { home } from './home.ts';
 import { quiz } from './quiz.ts';
 import { profile } from './profile.ts';
+import { dialogue } from './dialogue.ts';
 
 export const zhCN: Messages = {
   ...common,
@@ -13,4 +14,5 @@ export const zhCN: Messages = {
   ...home,
   ...quiz,
   ...profile,
+  ...dialogue,
 };

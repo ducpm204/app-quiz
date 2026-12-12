@@ -64,7 +64,7 @@ export function AuthScreen({ mode }: { mode: 'login' | 'register' }) {
       <Link
         href="/"
         accessibilityLabel={t('auth.backToWelcome')}
-        className="min-h-11 py-3 font-body-bold text-primary"
+        className="min-h-12 py-3 font-body-bold text-primary"
       >
         {t('common.back')}
       </Link>
@@ -189,7 +189,7 @@ export function AuthScreen({ mode }: { mode: 'login' | 'register' }) {
           {registering ? t('auth.haveAccount') : t('auth.noAccount')}
         </Txt>
         <Link href={registering ? '/login' : '/register'} replace asChild>
-          <Pressable accessibilityRole="link" disabled={busy} className="min-h-11 justify-center">
+          <Pressable accessibilityRole="link" disabled={busy} className="min-h-12 justify-center">
             <Txt className="font-body-bold text-primary">
               {registering ? t('auth.signInNow') : t('auth.signUpFree')}
             </Txt>

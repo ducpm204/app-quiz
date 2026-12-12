@@ -1,6 +1,6 @@
 export const home = {
   'home.greeting': '你好，{name}',
-  'home.title': '学中文，\n稳步提升。',
+  'home.title': '中文练习',
   'home.description': '练习汉字和拼音。选择合适的 HSK 大纲和级别，完成练习后查看答案。',
   'home.withCompanion': '和{name}一起学习',
   'home.createHint': '用中文编写题目并添加说明，供大家一起练习。',
