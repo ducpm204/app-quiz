@@ -12,6 +12,8 @@ import { clampLine, isOwnTurn, type PracticeMode } from './practice';
 import { usePracticeAudio } from './usePracticeAudio';
 import { StudyBackground } from '@/theme/StudyBackground';
 import { DialogueCover } from './DialogueCover';
+import { usePreferences } from '@/store/preferences';
+import { characterTones } from '@/features/profile/tones';
 
 export default function LessonScreen({ slug }: { slug: string }) {
   const { t } = useT();
@@ -101,13 +103,14 @@ function Control({
   );
 }
 function Practice({ lesson }: { lesson: DialogueLesson }) {
+  const { preferences } = usePreferences();
   const { t } = useT();
   const { colors } = useTheme();
   const { progress, ready, save, storageError } = useDialogueProgress();
   const [index, setIndex] = useState(0);
   const [mode, setMode] = useState<PracticeMode>('listen');
   const [speakerId, setSpeakerId] = useState<number | null>(lesson.speakers[0]?.id ?? null);
-  const [pinyin, setPinyin] = useState(true);
+  const [pinyin, setPinyin] = useState(false);
   const [translation, setTranslation] = useState(true);
   const [finished, setFinished] = useState(false);
   const restored = useRef(false);
@@ -160,6 +163,12 @@ function Practice({ lesson }: { lesson: DialogueLesson }) {
     audio.reset();
     setIndex(clampLine(next, lesson.lines.length));
     setFinished(false);
+    if (
+      preferences.autoplay &&
+      lesson.lines[next]?.audio_url &&
+      !isOwnTurn(mode, speakerId, lesson.lines[next])
+    )
+      audio.continueSequence();
   };
   const finish = () => {
     audio.stop();
@@ -267,7 +276,9 @@ function Practice({ lesson }: { lesson: DialogueLesson }) {
           <View className="flex-row flex-wrap gap-2 border-y border-border py-1">
             {(
               [
-                { key: 'dialogue.pinyin', value: pinyin, change: setPinyin },
+                ...(preferences.pinyin === 'demand'
+                  ? [{ key: 'dialogue.pinyin', value: pinyin, change: setPinyin } as const]
+                  : []),
                 { key: 'dialogue.translation', value: translation, change: setTranslation },
               ] as const
             ).map((toggle) => (
@@ -335,8 +346,24 @@ function Practice({ lesson }: { lesson: DialogueLesson }) {
                       {String(i + 1).padStart(2, '0')}
                     </Txt>
                   </View>
-                  <Txt className="text-[27px] leading-[42px]">{item.text}</Txt>
-                  {pinyin && (
+                  <Txt className="text-[27px] leading-[42px]">
+                    {preferences.toneColors
+                      ? characterTones(item.text, item.pinyin).map(({ char, tone }, index) => (
+                          <Txt
+                            key={index}
+                            className="text-[27px] leading-[42px]"
+                            style={{
+                              color: tone
+                                ? colors[`tone${tone}` as 'tone1' | 'tone2' | 'tone3' | 'tone4']
+                                : colors.ink,
+                            }}
+                          >
+                            {char}
+                          </Txt>
+                        ))
+                      : item.text}
+                  </Txt>
+                  {(preferences.pinyin === 'always' || (preferences.pinyin === 'demand' && pinyin)) && (
                     <Txt className={`text-base leading-7 ${active ? 'text-primary' : 'text-muted'}`}>
                       {item.pinyin}
                     </Txt>

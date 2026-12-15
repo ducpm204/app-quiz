@@ -8,10 +8,12 @@ import { latestUnfinishedLesson } from '@/features/dialogue/practice';
 import { ResumeLesson } from '@/features/dialogue/LessonMap';
 import { activityStats, dueLessons, greetingKey } from './activity';
 import { useHomeActivity } from './useHomeActivity';
+import { usePreferences } from '@/store/preferences';
 
 export default function HomeScreen() {
   const { t } = useT();
   const { user } = useSession();
+  const { preferences } = usePreferences();
   const { progress, ready, storageError } = useDialogueProgress();
   const daily = useHomeActivity(user?.id);
   const slug = latestUnfinishedLesson(progress);
@@ -20,7 +22,7 @@ export default function HomeScreen() {
   const { today, streak } = activityStats(daily.activity, daily.now);
   const entries = Object.entries(progress);
   const completed = entries.filter(([, item]) => item.completed).length;
-  const due = dueLessons(progress, daily.now);
+  const due = dueLessons(progress, daily.now, preferences.reviewHours);
   const openLesson = (value: string) =>
     router.push({ pathname: '/dialogue/[slug]', params: { slug: value } });
 
@@ -54,6 +56,7 @@ export default function HomeScreen() {
             : '…'}
         </Txt>
         <Txt variant="small">{t('home.goalHint')}</Txt>
+        <Txt variant="small">{t('account.minutes', { count: preferences.studyMinutes })}</Txt>
         <View
           accessibilityRole="progressbar"
           accessibilityLabel={t('home.dailyGoal')}
@@ -115,7 +118,7 @@ export default function HomeScreen() {
             : t('dialogue.loading')}
         </Txt>
         <Txt variant="small" className="text-muted">
-          {t('home.reviewHint')}
+          {t('account.hours', { count: preferences.reviewHours })}
         </Txt>
         {due[0] && <Button title={t('home.reviewNow')} onPress={() => openLesson(due[0][0])} />}
       </Card>

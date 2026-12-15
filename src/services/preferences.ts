@@ -12,7 +12,11 @@ export const preferenceDefaults = {
 export type Preferences = typeof preferenceDefaults;
 export function parsePreferences(raw: string | null): Preferences {
   let value;
-  try { value = JSON.parse(raw ?? '{}'); } catch { return { ...preferenceDefaults }; }
+  try {
+    value = JSON.parse(raw ?? '{}');
+  } catch {
+    return { ...preferenceDefaults };
+  }
   return {
     appearance: ['system', 'light', 'dark'].includes(value?.appearance) ? value.appearance : 'system',
     level: [1, 2, 3, 4, 5, 6].includes(value?.level) ? value.level : 1,

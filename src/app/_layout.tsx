@@ -12,7 +12,7 @@ import { Brand, Button, Mascot, Notice, Screen, Txt } from '@/components/ui';
 import { SessionProvider, useSession } from '@/store/session';
 import { useTheme } from '@/theme';
 import { ThemeVars } from '@/theme/ThemeVars';
-import { PreferencesProvider } from '@/store/preferences';
+import { PreferencesProvider, usePreferences } from '@/store/preferences';
 import { QuizQueryProvider } from '@/store/query';
 import { CompanionProvider, useCompanion } from '@/store/companion';
 import CompanionScreen from '@/features/auth/CompanionScreen';
@@ -32,13 +32,13 @@ export default function RootLayout() {
   return (
     <SafeAreaProvider>
       <PreferencesProvider>
-      <ThemeVars>
-        <SettingsProvider>
-          <CompanionProvider>
-            <AppEntry />
-          </CompanionProvider>
-        </SettingsProvider>
-      </ThemeVars>
+        <ThemeVars>
+          <SettingsProvider>
+            <CompanionProvider>
+              <AppEntry />
+            </CompanionProvider>
+          </SettingsProvider>
+        </ThemeVars>
       </PreferencesProvider>
     </SafeAreaProvider>
   );
@@ -47,9 +47,10 @@ export default function RootLayout() {
 function AppEntry() {
   const { t } = useT();
   const { hydrated } = useSettings();
+  const { hydrated: preferencesReady } = usePreferences();
   const { companion, loading } = useCompanion();
   const { colors, isDark } = useTheme();
-  if (loading || !hydrated)
+  if (loading || !hydrated || !preferencesReady)
     return (
       <Screen>
         <Brand />

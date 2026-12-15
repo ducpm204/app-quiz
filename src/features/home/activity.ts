@@ -1,9 +1,11 @@
 import type { DialogueProgress } from '../dialogue/practice.ts';
 
 export type Activity = { goal: number; days: Record<string, string[]> };
-export function dueLessons(progress: DialogueProgress, now = new Date()) {
+export function dueLessons(progress: DialogueProgress, now = new Date(), hours = 24) {
   return Object.entries(progress)
-    .filter(([, item]) => item.completed && now.getTime() - (item.completedAt ?? item.updatedAt) >= 86400000)
+    .filter(
+      ([, item]) => item.completed && now.getTime() - (item.completedAt ?? item.updatedAt) >= hours * 3600000,
+    )
     .sort((a, b) => (a[1].completedAt ?? a[1].updatedAt) - (b[1].completedAt ?? b[1].updatedAt));
 }
 export const emptyActivity: Activity = { goal: 1, days: {} };

@@ -29,7 +29,7 @@ As in the source app, `services/api/http/core.ts` owns HTTP requests, JSON heade
 
 The client reads both HTTP status and the backend's JSON `status_code`, including `500 / Unauthenticated.`. Rejected profile requests share one refresh and retry once. Temporary network failures keep the saved token for retry. On native, JWTs use SecureStore; web uses sessionStorage and requires signing in again after closing the tab. Passwords are never persisted.
 
-Authenticated routes use Expo Router protected routes. Profile has loading, retry and error states. There is no edit-profile control because no update endpoint exists.
+Authenticated routes use Expo Router protected routes. Account settings include profile refresh, local learning/display preferences, appearance, language, cache management, local data export and confirmed sign-out. The profile-details screen explains that editing requires an update endpoint. Password changes, provider linking, account deletion and server preference synchronization also require backend integration.
 
 ## Quiz flows
 

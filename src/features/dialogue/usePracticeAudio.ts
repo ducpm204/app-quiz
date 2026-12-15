@@ -13,6 +13,7 @@ import { useFocusEffect } from 'expo-router';
 import type { DialogueLine } from '@/services/api';
 import type { MessageKey } from '@/i18n';
 import { isOwnTurn, shouldAutoAdvance, type PracticeMode } from './practice';
+import { usePreferences } from '@/store/preferences';
 
 export function usePracticeAudio({
   lines,
@@ -27,6 +28,7 @@ export function usePracticeAudio({
   speakerId: number | null;
   onNext: () => void;
 }) {
+  const { preferences } = usePreferences();
   const player = useAudioPlayer(null, { updateInterval: 150 });
   const status = useAudioPlayerStatus(player);
   const ownPlayer = useAudioPlayer(null);
@@ -35,7 +37,12 @@ export function usePracticeAudio({
   const recording = useAudioRecorderState(recorder);
   const [error, setError] = useState<MessageKey | null>(null);
   const [intent, setIntent] = useState(false);
-  const [speed, setSpeed] = useState(1);
+  const [speedOverride, setSpeedOverride] = useState({
+    preference: preferences.speed,
+    value: preferences.speed,
+  });
+  const speed = speedOverride.preference === preferences.speed ? speedOverride.value : preferences.speed;
+  const setSpeed = (value: number) => setSpeedOverride({ preference: preferences.speed, value });
   const [loop, setLoop] = useState(false);
   const [recordingUri, setRecordingUri] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);

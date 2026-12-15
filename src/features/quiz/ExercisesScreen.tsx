@@ -1,3 +1,4 @@
+import { usePreferences } from '@/store/preferences';
 import { useT } from '@/store/settings';
 import { router } from 'expo-router';
 import { useState } from 'react';
@@ -9,10 +10,16 @@ import TopicPicker from '@/features/quiz/TopicPicker';
 import { useQuizzes } from '@/features/quiz/hooks';
 
 export default function ExercisesScreen() {
+  const { preferences } = usePreferences();
+  return <ExercisesContent key={preferences.level} />;
+}
+
+function ExercisesContent() {
   const { t } = useT();
+  const { preferences } = usePreferences();
   const [search, setSearch] = useState('');
   const [q, setQuery] = useState('');
-  const [level, setLevel] = useState<HskLevel | undefined>('HSK0');
+  const [level, setLevel] = useState<HskLevel | undefined>(() => ('HSK' + preferences.level) as HskLevel);
   const [version, setVersion] = useState<HskVersion>('2026');
   const [source, setSource] = useState<'all' | 'common' | 'mine'>('all');
   const mine = source === 'mine';

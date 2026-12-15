@@ -18,6 +18,10 @@ const light = {
   goldSoft: '#FDF6E3',
   danger: '#B42318',
   onPrimary: '#FFFFFF',
+  tone1: '#A52C25',
+  tone2: '#986500',
+  tone3: '#24563E',
+  tone4: '#245FA3',
 };
 const dark: typeof light = {
   bg: '#111A15',
@@ -35,6 +39,10 @@ const dark: typeof light = {
   goldSoft: '#3A2C08',
   danger: '#FF7B6E',
   onPrimary: '#11251A',
+  tone1: '#FFAAA3',
+  tone2: '#F2C14E',
+  tone3: '#9ED4B0',
+  tone4: '#9CC7FF',
 };
 
 export const font = {
@@ -45,6 +53,7 @@ export const font = {
 export function useTheme() {
   const system = useColorScheme();
   const { preferences } = usePreferences();
-  const isDark = preferences.appearance === 'dark' || (preferences.appearance === 'system' && system === 'dark');
+  const isDark =
+    preferences.appearance === 'dark' || (preferences.appearance === 'system' && system === 'dark');
   return { colors: isDark ? dark : light, isDark };
 }

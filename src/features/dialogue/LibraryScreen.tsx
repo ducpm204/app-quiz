@@ -1,3 +1,4 @@
+import { usePreferences } from '@/store/preferences';
 import { useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, RefreshControl, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -14,10 +15,16 @@ import { LessonMap, ResumeLesson } from './LessonMap';
 import { latestUnfinishedLesson } from './practice';
 
 export default function LibraryScreen() {
+  const { preferences } = usePreferences();
+  return <LibraryContent key={preferences.level} />;
+}
+
+function LibraryContent() {
   const { t } = useT();
   const { colors } = useTheme();
+  const { preferences } = usePreferences();
   const scroll = useRef<ScrollView>(null);
-  const [level, setLevel] = useState<number>();
+  const [level, setLevel] = useState<number | undefined>(preferences.level);
   const [page, setPage] = useState(1);
   const [topic, setTopic] = useState<number | null>(null);
   const query = useDialogues(level, page, topic ?? undefined);
