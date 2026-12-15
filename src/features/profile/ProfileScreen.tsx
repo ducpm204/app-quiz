@@ -1,128 +1,77 @@
-import { useT } from '@/store/settings';
-import { LocaleSelect } from '@/components/brand/LocaleSelect';
-import { useFocusEffect } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useRef, useState } from 'react';
 import { ActivityIndicator, View } from 'react-native';
-import { Brand, Button, Card, Mascot, Notice, Screen, Txt } from '@/components/ui';
-import { ApiError } from '@/services/api';
+import { Notice, Txt } from '@/components/ui';
 import { useSession } from '@/store/session';
-import { useTheme } from '@/theme';
-import { CompanionPicker } from '@/features/auth/CompanionPicker';
+import { useT, useSettings } from '@/store/settings';
+import { usePreferences } from '@/store/preferences';
+import { LOCALE_META, type MessageKey } from '@/i18n';
+import { apiErrorMessage } from '@/services/api';
+import { SettingsRow, SettingsSection, SettingsShell, ConfirmAction } from './SettingsUI';
+
+const sections = [
+  ['learning', ['learning', 'chinese', 'notifications']],
+  ['app', ['language', 'appearance', 'audio', 'offline']],
+  ['security', ['edit', 'security', 'data']],
+  ['help', ['help', 'about']],
+] as const;
 
 export default function ProfileScreen() {
   const { t } = useT();
+  const { locale } = useSettings();
+  const { preferences } = usePreferences();
   const { user, refreshProfile, signOut } = useSession();
-  const { colors } = useTheme();
   const [loading, setLoading] = useState(false);
+  const [confirm, setConfirm] = useState(false);
   const [leaving, setLeaving] = useState(false);
-  const [error, setError] = useState<ApiError | 'profile.loadFailed' | 'profile.logoutFailed' | null>(null);
-  const active = useRef(true);
-  const reload = useCallback(async () => {
+  const [error, setError] = useState('');
+  const active = useRef(false);
+  const pending = useRef(false);
+  useFocusEffect(useCallback(() => {
+    active.current = true;
     setLoading(true);
-    setError(null);
-    try {
-      await refreshProfile();
-    } catch (caught) {
-      if (active.current) setError(caught instanceof ApiError ? caught : 'profile.loadFailed');
-    } finally {
-      if (active.current) setLoading(false);
-    }
-  }, [refreshProfile]);
-  useFocusEffect(
-    useCallback(() => {
-      active.current = true;
-      void reload();
-      return () => {
-        active.current = false;
-      };
-    }, [reload]),
-  );
-
+    void refreshProfile().catch((caught) => {
+      if (active.current) setError(apiErrorMessage(caught, t));
+    }).finally(() => { if (active.current) setLoading(false); });
+    return () => { active.current = false; };
+  }, [refreshProfile, t]));
   async function logout() {
+    if (pending.current) return;
+    pending.current = true;
     setLeaving(true);
-    try {
-      await signOut();
-    } catch {
-      if (active.current) setError('profile.logoutFailed');
-    } finally {
-      if (active.current) setLeaving(false);
-    }
+    try { await signOut(); }
+    catch { if (active.current) { setConfirm(false); setError(t('profile.logoutFailed')); } }
+    finally { pending.current = false; if (active.current) setLeaving(false); }
   }
-
+  const name = [user?.first_name, user?.last_name].filter(Boolean).join(' ') || user?.user_name || t('account.guest');
   return (
-    <Screen>
-      <Brand />
-      <Txt variant="title">{t('profile.title')}</Txt>
-      <Card className="items-center gap-2.5">
-        <Mascot happy size={124} />
-        <Txt variant="heading">{user?.first_name || user?.user_name}</Txt>
-        <View className="rounded-md bg-jade-soft px-3 py-2">
-          <Txt variant="label" className="text-jade">
-            {t('profile.welcome')}
-          </Txt>
+    <SettingsShell title={t('account.title')} back={false}>
+      <View className="flex-row items-center gap-4 border-b border-border py-5">
+        <View accessible={false} className="h-14 w-14 items-center justify-center rounded-full bg-jade-soft">
+          <Txt variant="heading" className="text-jade">{[...name][0]?.toUpperCase()}</Txt>
         </View>
-        <Txt variant="small" className="text-muted">
-          {user?.email || t('profile.noEmail')}
-        </Txt>
-      </Card>
-      <Card>
-        <Txt variant="heading">{t('profile.companion')}</Txt>
-        <CompanionPicker />
-      </Card>
-      <Card>
-        <LocaleSelect />
-      </Card>
-      {error ? <Notice message={error instanceof ApiError ? error.localizedMessage(t) : t(error)} /> : null}
-      <View className="flex-row items-center justify-between gap-3">
-        <Txt variant="heading">{t('profile.details')}</Txt>
-        {loading ? (
-          <ActivityIndicator color={colors.primary} accessibilityLabel={t('profile.refreshing')} />
-        ) : null}
+        <View className="min-w-0 flex-1 gap-1">
+          <Txt className="font-body-bold">{name}</Txt>
+          <Txt variant="small" className="text-muted">{user?.email || t('profile.noEmail')}</Txt>
+          <Txt variant="small" className="text-muted">{t(user ? 'account.member' : 'account.guest')}</Txt>
+        </View>
+        {loading && <ActivityIndicator accessibilityLabel={t('profile.refreshing')} />}
       </View>
-      <Card>
-        <ProfileRow label={t('common.username')} value={user?.user_name} />
-        <ProfileRow
-          label={t('profile.name')}
-          value={[user?.first_name, user?.last_name].filter(Boolean).join(' ')}
-        />
-        <ProfileRow label={t('common.email')} value={user?.email} />
-        <ProfileRow label={t('profile.phone')} value={user?.mobile} />
-        <ProfileRow label={t('profile.joined')} value={user?.created_at} />
-      </Card>
-      <Button
-        title={t('profile.refresh')}
-        secondary
-        loading={loading}
-        disabled={leaving}
-        onPress={() => {
-          void reload();
-        }}
-      />
-      <Button
-        title={t('profile.signOut')}
-        loading={leaving}
-        disabled={loading}
-        onPress={() => {
-          void logout();
-        }}
-      />
-      <Txt variant="small" className="text-center text-muted">
-        {t('profile.farewell')}
-      </Txt>
-    </Screen>
-  );
-}
-
-function ProfileRow({ label, value }: { label: string; value?: string | null }) {
-  const { t } = useT();
-  return (
-    <View className="gap-1">
-      <Txt variant="small" className="text-muted">
-        {label}
-      </Txt>
-      <Txt selectable className="font-body-bold">
-        {value || t('profile.notSet')}
-      </Txt>
-    </View>
+      {error && <Notice message={error} />}
+      {sections.map(([group, items]) => (
+        <SettingsSection key={group} title={t(`account.${group}` as MessageKey)}>
+          {items.map((section) => <SettingsRow key={section}
+            label={t(section === 'language' ? 'common.language' : `account.${section}` as MessageKey)}
+            value={section === 'language' ? LOCALE_META[locale].nativeName : section === 'appearance' ? t(`account.${preferences.appearance}`) : section === 'learning' ? `HSK ${preferences.level}` : undefined}
+            onPress={() => router.push({ pathname: '/account/[section]', params: { section } })} />)}
+        </SettingsSection>
+      ))}
+      <SettingsSection title={t('account.title')}>
+        {user ? <SettingsRow label={t('profile.signOut')} disabled={leaving} onPress={() => setConfirm(true)} />
+          : <SettingsRow label={t('auth.signIn')} onPress={() => router.replace('/login')} />}
+      </SettingsSection>
+      {confirm && <ConfirmAction title={t('account.signOutTitle')} message={t('account.signOutHint')}
+        busy={leaving} cancel={() => setConfirm(false)} confirm={() => void logout()} />}
+    </SettingsShell>
   );
 }

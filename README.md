@@ -1,4 +1,4 @@
-# Quiz ZH
+# Ghim HSK
 
 Expo SDK 57 app based on the Chinese app's rice-paper palette, Manrope typography and Ming/Lan companions.
 
@@ -57,7 +57,7 @@ Browser smoke tests use a separate SQLite backend database, never the working da
 
 ## Native builds and release configuration
 
-The native application identifier is `com.pmd.quiz.zh`, separate from Hatsukai. App metadata, Quiz ZH icons, splash screen, bundled font/asset plugins, Vietnamese locale and Android release shrinking are configured. Camera, microphone and media-library permissions are blocked because the current app does not use them.
+The native application identifier is `com.ghim.hsk`, separate from Hatsukai. App metadata, Ghim HSK icons, splash screen, bundled font/asset plugins, Vietnamese locale and Android release shrinking are configured. Camera, microphone and media-library permissions are blocked because the current app does not use them.
 
 `eas.json` includes development-client, internal preview APK/device iOS, iOS simulator, store-dev, testflight-dev and production profiles. `npm run build:android`, `build:ios` and `build:ios-sim` use preview profiles; `build:ipa` uses production. Link this app to its own EAS project and configure signing before using cloud builds. The source app's project ID, credentials and API address are not shared.
 

@@ -132,7 +132,7 @@ function Practice({ lesson }: { lesson: DialogueLesson }) {
       else {
         audio.stop();
         setFinished(true);
-        save(lesson.slug, index, true);
+        save(lesson.slug, index, true, true);
       }
     },
   });
@@ -164,7 +164,7 @@ function Practice({ lesson }: { lesson: DialogueLesson }) {
   const finish = () => {
     audio.stop();
     setFinished(true);
-    save(lesson.slug, index, true);
+    save(lesson.slug, index, true, true);
   };
   const chooseMode = (next: PracticeMode) => {
     audio.reset();

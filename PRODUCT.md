@@ -1,4 +1,4 @@
-# Quiz ZH
+# Ghim HSK
 
 ## Platform
 

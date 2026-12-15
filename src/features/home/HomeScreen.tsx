@@ -1,199 +1,165 @@
-import { useT } from '@/store/settings';
 import { router } from 'expo-router';
-import { useState } from 'react';
 import { Pressable, View } from 'react-native';
-import { Brand, Button, Card, Field, Screen, Txt } from '@/components/ui';
-import type { HskLevel, HskVersion } from '@/services/api';
+import { Brand, Button, Card, Notice, Screen, Txt } from '@/components/ui';
 import { useSession } from '@/store/session';
-import { LevelFilter, LoadingQuiz, QuizCard, QuizError } from '@/features/quiz/components';
-import TopicPicker from '@/features/quiz/TopicPicker';
-import { useQuizzes } from '@/features/quiz/hooks';
+import { useT } from '@/store/settings';
+import { useDialogue, useDialogueProgress } from '@/features/dialogue/hooks';
+import { latestUnfinishedLesson } from '@/features/dialogue/practice';
+import { ResumeLesson } from '@/features/dialogue/LessonMap';
+import { activityStats, dueLessons, greetingKey } from './activity';
+import { useHomeActivity } from './useHomeActivity';
 
 export default function HomeScreen() {
   const { t } = useT();
   const { user } = useSession();
-  const [search, setSearch] = useState('');
-  const [q, setQuery] = useState('');
-  const [level, setLevel] = useState<HskLevel | undefined>('HSK0');
-  const [version, setVersion] = useState<HskVersion>('2026');
-  const [source, setSource] = useState<'all' | 'common' | 'mine'>('all');
-  const mine = source === 'mine';
-  const common = source === 'common';
-  const [topicId, setTopicId] = useState<number>();
-  const [page, setPage] = useState(1);
-  const result = useQuizzes({ q, level, hsk_version: version, mine, common, topic_id: topicId, page });
-  function searchNow() {
-    setQuery(search.trim());
-    setPage(1);
-  }
+  const { progress, ready, storageError } = useDialogueProgress();
+  const daily = useHomeActivity(user?.id);
+  const slug = latestUnfinishedLesson(progress);
+  const lesson = useDialogue(slug ?? '', !!slug);
+  const name = user?.first_name || user?.user_name || '';
+  const { today, streak } = activityStats(daily.activity, daily.now);
+  const entries = Object.entries(progress);
+  const completed = entries.filter(([, item]) => item.completed).length;
+  const due = dueLessons(progress, daily.now);
+  const openLesson = (value: string) =>
+    router.push({ pathname: '/dialogue/[slug]', params: { slug: value } });
+
   return (
     <Screen>
       <Brand />
-      <View className="gap-2">
-        <Txt variant="label" className="text-jade">
-          {t('home.greeting', { name: user?.first_name || user?.user_name || '' })}
-        </Txt>
-        <Txt variant="heading">{t('home.title')}</Txt>
-        <Txt className="text-muted">{t('home.description')}</Txt>
-      </View>
-      <View className="gap-3 border-b border-border pb-5">
-        <Button title={t('home.create')} onPress={() => router.push('/quiz/create')} />
-      </View>
-      <View className="gap-3">
-        <TopicPicker
-          value={topicId}
-          onChange={(value) => {
-            setTopicId(value);
-            setPage(1);
-          }}
-        />
-        <Field
-          label={t('home.searchLabel')}
-          placeholder={t('home.searchPlaceholder')}
-          value={search}
-          onChangeText={setSearch}
-          maxLength={100}
-          returnKeyType="search"
-          onSubmitEditing={searchNow}
-        />
-        <Button title={t('home.search')} secondary onPress={searchNow} />
-        <View className="flex-row gap-2">
-          {(['2.0', '2026'] as const).map((value) => (
-            <Pressable
-              key={value}
-              accessibilityRole="button"
-              accessibilityState={{ selected: version === value }}
-              aria-pressed={version === value}
-              onPress={() => {
-                setVersion(value);
-                setLevel(undefined);
-                setPage(1);
-              }}
-              className={
-                'min-h-12 flex-1 items-center justify-center rounded-base border px-2 py-3 ' +
-                (version === value ? 'border-primary bg-primary-soft' : 'border-border bg-surface')
-              }
-            >
-              <Txt variant="label" className={version === value ? 'text-primary' : 'text-muted'}>
-                {value === '2.0' ? 'HSK 2.0' : t('home.newHsk')}
-              </Txt>
-            </Pressable>
-          ))}
-        </View>
-        <LevelFilter
-          value={level}
-          version={version}
-          onChange={(value) => {
-            setLevel(value);
-            setPage(1);
-          }}
-        />
-        <Txt variant="small" className="text-muted">
-          {version === '2.0' ? t('home.hsk20Hint') : t('home.hsk2026Hint')}
-        </Txt>
-      </View>
-      <View className="flex-row gap-2">
-        {(['all', 'common', 'mine'] as const).map((value) => (
-          <Pressable
-            key={value}
-            accessibilityRole="button"
-            accessibilityState={{ selected: source === value }}
-            aria-pressed={source === value}
-            onPress={() => {
-              setSource(value);
-              if (value === 'mine') {
-                setVersion('2.0');
-                setLevel(undefined);
-              }
-              setPage(1);
-            }}
-            className={
-              'min-h-12 flex-1 items-center justify-center rounded-base border ' +
-              (value === source ? 'border-jade bg-jade-soft' : 'border-border bg-surface')
-            }
-          >
-            <Txt variant="label" className={value === source ? 'text-jade' : 'text-muted'}>
-              {value === 'mine'
-                ? t('home.mine')
-                : value === 'common'
-                  ? t('common.defaultQuiz')
-                  : t('common.browse')}
-            </Txt>
-          </Pressable>
-        ))}
-      </View>
-      <View className="flex-row items-center justify-between gap-3">
-        <View className="flex-1">
-          <Txt variant="heading">
-            {mine
-              ? t('home.myQuizzes')
-              : q || level || topicId
-                ? t('home.results')
-                : common
-                  ? t('common.defaultQuiz')
-                  : t('home.recent')}
+      <View className="flex-row items-center gap-4">
+        <View className="min-w-0 flex-1 gap-1">
+          <Txt variant="small" className="text-jade">
+            {t(greetingKey(daily.now))}
           </Txt>
-          {result.data ? (
-            <Txt variant="small" className="text-muted">
-              {t('home.quizCount', { count: result.data.meta.total })}
-            </Txt>
-          ) : null}
+          <Txt variant="title">{name}</Txt>
         </View>
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={t('home.refreshLibrary')}
-          onPress={() => {
-            void result.refetch();
-          }}
-          className="min-h-12 justify-center px-3"
+          accessibilityLabel={t('common.account')}
+          onPress={() => router.navigate('/profile')}
+          className="h-14 w-14 items-center justify-center rounded-full border border-jade bg-jade-soft"
         >
-          <Txt variant="label" className="text-primary">
-            {t('home.refresh')}
+          <Txt variant="heading" className="text-jade">
+            {[...name.trim()][0]?.toUpperCase() || '?'}
           </Txt>
         </Pressable>
       </View>
-      {result.isPending ? (
-        <LoadingQuiz />
-      ) : result.isError ? (
-        <QuizError
-          error={result.error}
-          retry={() => {
-            void result.refetch();
-          }}
-        />
-      ) : result.data.data.length ? (
-        <View className="gap-4">
-          {result.data.data.map((quiz) => (
-            <QuizCard key={quiz.id} quiz={quiz} />
-          ))}
-          <View className="flex-row items-center justify-between gap-3">
-            <Button
-              title={t('common.previous')}
-              secondary
-              disabled={page <= 1}
-              onPress={() => setPage((p) => p - 1)}
-            />
-            <Txt variant="small">
-              {page}/{result.data.meta.last_page}
-            </Txt>
-            <Button
-              title={t('common.next')}
-              secondary
-              disabled={page >= result.data.meta.last_page}
-              onPress={() => setPage((p) => p + 1)}
-            />
-          </View>
+      {(storageError || daily.error) && <Notice message={t('dialogue.storageError')} />}
+      <Card className="gap-3 bg-jade-soft">
+        <Txt variant="heading">{t('home.dailyGoal')}</Txt>
+        <Txt className="text-jade">
+          {daily.ready && !daily.error
+            ? t('home.goalProgress', { count: today, goal: daily.activity.goal })
+            : '…'}
+        </Txt>
+        <Txt variant="small">{t('home.goalHint')}</Txt>
+        <View
+          accessibilityRole="progressbar"
+          accessibilityLabel={t('home.dailyGoal')}
+          accessibilityValue={{ min: 0, max: daily.activity.goal, now: Math.min(today, daily.activity.goal) }}
+          className="h-2 overflow-hidden rounded-full bg-border"
+        >
+          <View
+            className="h-full bg-jade"
+            style={{ width: `${Math.min(100, (today / daily.activity.goal) * 100)}%` }}
+          />
         </View>
+        <View
+          accessibilityRole="radiogroup"
+          accessibilityLabel={t('home.dailyGoal')}
+          className="flex-row gap-2"
+        >
+          {[1, 3, 5].map((goal) => (
+            <Pressable
+              key={goal}
+              accessibilityRole="radio"
+              accessibilityState={{
+                checked: goal === daily.activity.goal,
+                disabled: !daily.ready || daily.saving,
+              }}
+              aria-checked={goal === daily.activity.goal}
+              disabled={!daily.ready || daily.saving}
+              onPress={() => void daily.changeGoal(goal)}
+              className={`min-h-12 flex-1 items-center justify-center rounded-base border ${goal === daily.activity.goal ? 'border-jade bg-surface' : 'border-border'}`}
+            >
+              <Txt variant="label">{t('home.goalChoice', { count: goal })}</Txt>
+            </Pressable>
+          ))}
+        </View>
+        {today >= daily.activity.goal && <Txt className="font-body-bold text-jade">{t('home.goalDone')}</Txt>}
+      </Card>
+      <Txt variant="heading">{t('home.continue')}</Txt>
+      {lesson.data ? (
+        <ResumeLesson
+          lesson={lesson.data}
+          progress={progress[lesson.data.slug]}
+          onOpen={() => openLesson(lesson.data.slug)}
+        />
       ) : (
-        <Card className="items-center">
-          <Txt className="text-4xl leading-[48px] text-jade">知</Txt>
-          <Txt variant="heading">{mine ? t('home.firstQuiz') : t('home.noQuizzes')}</Txt>
-          <Txt className="text-center text-muted">
-            {mine ? t('home.firstQuizHint') : t('home.noQuizzesHint')}
+        <Card>
+          <Txt className="text-muted">
+            {t(ready && !slug ? 'home.noContinue' : lesson.isError ? 'dialogue.error' : 'dialogue.loading')}
           </Txt>
-          <Button title={t('home.newQuiz')} onPress={() => router.push('/quiz/create')} />
+          <Button
+            title={t(slug ? 'dialogue.retry' : 'dialogue.openLesson')}
+            onPress={() => (slug ? void lesson.refetch() : router.navigate('/dialogues'))}
+          />
         </Card>
       )}
+      <Card>
+        <Txt variant="heading">{t('home.dailyReview')}</Txt>
+        <Txt className="text-muted">
+          {ready
+            ? t(due.length ? 'home.reviewDue' : 'home.reviewEmpty', { count: due.length })
+            : t('dialogue.loading')}
+        </Txt>
+        <Txt variant="small" className="text-muted">
+          {t('home.reviewHint')}
+        </Txt>
+        {due[0] && <Button title={t('home.reviewNow')} onPress={() => openLesson(due[0][0])} />}
+      </Card>
+      <Card>
+        <Txt variant="heading">{t('home.path')}</Txt>
+        <Txt className="text-muted">{t('home.pathHint')}</Txt>
+        {lesson.data && (
+          <Txt variant="label">
+            HSK {lesson.data.hsk_level} · {lesson.data.title}
+          </Txt>
+        )}
+        <Button secondary title={t('dialogue.mapTitle')} onPress={() => router.navigate('/dialogues')} />
+      </Card>
+      <Txt variant="heading">{t('home.quickActions')}</Txt>
+      <View className="flex-row flex-wrap gap-3">
+        <View className="min-w-[120px] flex-1">
+          <Button secondary title={t('common.exercises')} onPress={() => router.navigate('/exercises')} />
+        </View>
+        <View className="min-w-[120px] flex-1">
+          <Button secondary title={t('home.search')} onPress={() => router.navigate('/search')} />
+        </View>
+        <View className="min-w-[120px] flex-1">
+          <Button secondary title={t('dialogue.tab')} onPress={() => router.navigate('/dialogues')} />
+        </View>
+        <View className="min-w-[120px] flex-1">
+          <Button secondary title={t('common.history')} onPress={() => router.navigate('/history')} />
+        </View>
+      </View>
+      <Card>
+        <Txt variant="heading">{t('home.learningProgress')}</Txt>
+        <Txt>{ready ? t('home.completedLessons', { count: completed }) : '…'}</Txt>
+        <Txt className="text-muted">
+          {ready ? t('home.ongoingLessons', { count: entries.length - completed }) : '…'}
+        </Txt>
+      </Card>
+      <Card className="bg-gold-soft">
+        <Txt variant="heading">{t('home.streak')}</Txt>
+        <Txt variant="title">
+          {daily.ready && !daily.error ? t('home.streakDays', { count: streak }) : '…'}
+        </Txt>
+        <Txt variant="small" className="text-muted">
+          {t('home.streakHint')}
+        </Txt>
+      </Card>
     </Screen>
   );
 }

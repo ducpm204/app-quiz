@@ -90,7 +90,7 @@ export default function HistoryScreen() {
         <Card>
           <Txt variant="heading">{t('history.empty')}</Txt>
           <Txt className="text-muted">{t('history.emptyHint')}</Txt>
-          <Button title={t('history.browse')} onPress={() => router.navigate('/home')} />
+          <Button title={t('history.browse')} onPress={() => router.navigate('/exercises')} />
         </Card>
       )}
     </Screen>

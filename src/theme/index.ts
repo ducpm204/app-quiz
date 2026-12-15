@@ -1,4 +1,5 @@
 import { useColorScheme } from 'react-native';
+import { usePreferences } from '@/store/preferences';
 
 // A quiet green study palette; semantic status colors remain distinct.
 const light = {
@@ -42,6 +43,8 @@ export const font = {
   display: 'ManropeExtraBold',
 };
 export function useTheme() {
-  const isDark = useColorScheme() === 'dark';
+  const system = useColorScheme();
+  const { preferences } = usePreferences();
+  const isDark = preferences.appearance === 'dark' || (preferences.appearance === 'system' && system === 'dark');
   return { colors: isDark ? dark : light, isDark };
 }

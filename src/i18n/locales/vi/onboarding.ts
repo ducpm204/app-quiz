@@ -23,5 +23,5 @@ export const onboarding = {
   'welcome.getStarted': 'Bắt đầu với tài khoản của bạn',
   'welcome.saveProgress': 'Lưu tiến độ để lần sau luyện tiếp.',
   'welcome.existing': 'Mình đã có tài khoản',
-  'welcome.tagline': 'QUIZ ZH · LUYỆN TỪ VỰNG VÀ PINYIN',
+  'welcome.tagline': 'GHIM HSK · LUYỆN TỪ VỰNG VÀ PINYIN',
 };

@@ -1,7 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createDialogueApi } from '../src/services/api/dialogue.ts';
-import { clampLine, isOwnTurn, parseProgress, shouldAutoAdvance } from '../src/features/dialogue/practice.ts';
+import {
+  clampLine,
+  isOwnTurn,
+  latestUnfinishedLesson,
+  parseProgress,
+  shouldAutoAdvance,
+} from '../src/features/dialogue/practice.ts';
 
 const summary = {
   id: 1,
@@ -96,4 +102,16 @@ test('saved progress tolerates corrupted storage and shortened lessons', () => {
   assert.equal(clampLine(7, 3), 2);
   assert.equal(clampLine(-1, 3), 0);
   assert.equal(clampLine(7, 0), 0);
+});
+
+test('lesson map resumes the most recent unfinished lesson', () => {
+  assert.equal(latestUnfinishedLesson({}), undefined);
+  assert.equal(
+    latestUnfinishedLesson({
+      older: { index: 0, completed: false, updatedAt: 1 },
+      current: { index: 2, completed: false, updatedAt: 2 },
+      finished: { index: 3, completed: true, updatedAt: 3 },
+    }),
+    'current',
+  );
 });

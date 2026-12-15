@@ -22,5 +22,5 @@ export const onboarding = {
   'welcome.getStarted': 'Get started with your account',
   'welcome.saveProgress': 'Save your progress and pick up where you left off.',
   'welcome.existing': 'I already have an account',
-  'welcome.tagline': 'QUIZ ZH · PRACTICE VOCABULARY AND PINYIN',
+  'welcome.tagline': 'GHIM HSK · PRACTICE VOCABULARY AND PINYIN',
 };

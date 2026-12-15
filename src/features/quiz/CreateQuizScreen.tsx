@@ -124,7 +124,7 @@ export function CreateQuizScreen() {
         accessibilityRole="button"
         accessibilityLabel={t('create.leave')}
         disabled={busy}
-        onPress={() => (router.canGoBack() ? router.back() : router.replace('/(tabs)/home'))}
+        onPress={() => (router.canGoBack() ? router.back() : router.replace('/exercises'))}
         className="min-h-12 justify-center"
       >
         <Txt className="font-body-bold text-primary">{t('common.back')}</Txt>

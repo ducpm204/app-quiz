@@ -24,7 +24,7 @@ export default function TabLayout() {
         },
         tabBarLabelStyle: {
           fontFamily: font.bold,
-          fontSize: 12,
+          fontSize: 11,
           lineHeight: 18,
           flexShrink: 0,
         },
@@ -33,15 +33,29 @@ export default function TabLayout() {
       <Tabs.Screen
         name="home"
         options={{
-          title: t('common.browse'),
-          tabBarIcon: ({ color }) => <Icon name="book" color={String(color)} size={23} />,
+          title: t('common.home'),
+          tabBarIcon: ({ color }) => <Icon name="home" color={String(color)} size={23} />,
+        }}
+      />
+      <Tabs.Screen
+        name="exercises"
+        options={{
+          title: t('common.exercises'),
+          tabBarIcon: ({ color }) => <Icon name="exercises" color={String(color)} size={23} />,
+        }}
+      />
+      <Tabs.Screen
+        name="search"
+        options={{
+          title: t('home.search'),
+          tabBarIcon: ({ color }) => <Icon name="search" color={String(color)} size={23} />,
         }}
       />
       <Tabs.Screen
         name="dialogues"
         options={{
-          title: t('dialogue.title'),
-          tabBarIcon: ({ color }) => <Icon name="chat" color={String(color)} size={24} />,
+          title: t('dialogue.tab'),
+          tabBarIcon: ({ color }) => <Icon name="book" color={String(color)} size={23} />,
         }}
       />
       <Tabs.Screen

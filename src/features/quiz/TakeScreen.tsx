@@ -26,7 +26,7 @@ export default function TakeScreen({ id }: { id: number }) {
   if (result.isError)
     return (
       <Screen>
-        <Button title={t('common.library')} secondary onPress={() => router.replace('/home')} />
+        <Button title={t('common.library')} secondary onPress={() => router.replace('/exercises')} />
         <QuizError
           error={result.error}
           retry={() => {
@@ -42,7 +42,12 @@ export default function TakeScreen({ id }: { id: number }) {
   const answered = take.questions.filter((q) => q.selected_answer_id !== null).length;
   return (
     <Screen key={question.id}>
-      <Button title={t('take.pause')} secondary disabled={busy} onPress={() => router.replace('/home')} />
+      <Button
+        title={t('take.pause')}
+        secondary
+        disabled={busy}
+        onPress={() => router.replace('/exercises')}
+      />
       <View className="gap-2">
         <Txt variant="label" className="text-jade">
           {t('take.selfPaced')}
@@ -215,7 +220,7 @@ function TakeResult({ take }: { take: TakeDetail }) {
   const accuracy = Math.round((take.correct_count / take.total_questions) * 100);
   return (
     <Screen>
-      <Button title={t('common.library')} secondary onPress={() => router.replace('/home')} />
+      <Button title={t('common.library')} secondary onPress={() => router.replace('/exercises')} />
       <Card className="items-center bg-jade-soft">
         <Mascot happy size={130} />
         <Txt variant="label" className="text-jade">

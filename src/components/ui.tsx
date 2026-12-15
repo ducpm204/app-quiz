@@ -78,7 +78,7 @@ export function Brand() {
         alt=""
       />
       <Txt variant="heading">
-        Quiz<Text className="text-primary"> ZH</Text>
+        Ghim<Text className="text-primary"> HSK</Text>
       </Txt>
     </View>
   );

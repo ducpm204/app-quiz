@@ -1,4 +1,4 @@
-# Quiz ZH: research and implementation
+# Ghim HSK: research and implementation
 
 Research date: 2026-10-19. Target: https://quiz.com/, not Quizizz/Wayground.
 
@@ -65,7 +65,7 @@ Limits: title75 characters, summary75 characters and255 UTF-8 bytes, question200
 
 ## Evidence boundary
 
-Public browsing answered library/detail/auth-gate/host-lobby questions. Authenticated reference editor and live multiplayer gameplay remain unobserved. Quiz ZH's editor/player are implementation decisions fitted to the existing base, not reconstructions of private Quiz.com code.
+Public browsing answered library/detail/auth-gate/host-lobby questions. Authenticated reference editor and live multiplayer gameplay remain unobserved. Ghim HSK's editor/player are implementation decisions fitted to the existing base, not reconstructions of private Quiz.com code.
 
 ## Local validation
 

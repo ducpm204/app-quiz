@@ -21,5 +21,5 @@ export const onboarding = {
   'welcome.getStarted': '使用账户开始学习',
   'welcome.saveProgress': '保存练习进度，下次接着做。',
   'welcome.existing': '我已有账户',
-  'welcome.tagline': 'QUIZ ZH · 练习词汇和拼音',
+  'welcome.tagline': 'GHIM HSK · 练习词汇和拼音',
 };

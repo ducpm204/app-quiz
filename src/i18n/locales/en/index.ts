@@ -1,4 +1,5 @@
 import { common } from './common.ts';
+import { account } from './account.ts';
 import { auth } from './auth.ts';
 import { onboarding } from './onboarding.ts';
 import { home } from './home.ts';
@@ -8,6 +9,7 @@ import { dialogue } from './dialogue.ts';
 
 export const en = {
   ...common,
+  ...account,
   ...auth,
   ...onboarding,
   ...home,

@@ -1,12 +1,14 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { quizApi, type TakeDetail } from '@/services/api';
+import { useSession } from '@/store/session';
+import { recordStudy } from '@/features/home/activityStorage';
 
 export function useTopics() {
   return useQuery({ queryKey: ['topics'], queryFn: quizApi.topics });
 }
 
-export function useQuizzes(filters: Parameters<typeof quizApi.list>[0]) {
-  return useQuery({ queryKey: ['quizzes', filters], queryFn: () => quizApi.list(filters) });
+export function useQuizzes(filters: Parameters<typeof quizApi.list>[0], enabled = true) {
+  return useQuery({ queryKey: ['quizzes', filters], queryFn: () => quizApi.list(filters), enabled });
 }
 
 export function useQuiz(id: number) {
@@ -39,6 +41,7 @@ export function useTakeHistory(page: number) {
 }
 
 export function useTake(id: number) {
+  const { user } = useSession();
   const client = useQueryClient();
   const key = ['take', id];
   const result = useQuery({ queryKey: key, queryFn: () => quizApi.take(id) });
@@ -62,7 +65,11 @@ export function useTake(id: number) {
     },
   });
   const finish = useMutation({
-    mutationFn: () => quizApi.finish(id),
+    mutationFn: async () => {
+      const take = await quizApi.finish(id);
+      if (user) await recordStudy(user.id, `quiz:${id}`).catch(() => {});
+      return take;
+    },
     onMutate: () => client.cancelQueries({ queryKey: key }),
     onSuccess: (take) => {
       client.setQueryData(key, take);

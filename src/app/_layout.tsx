@@ -12,6 +12,7 @@ import { Brand, Button, Mascot, Notice, Screen, Txt } from '@/components/ui';
 import { SessionProvider, useSession } from '@/store/session';
 import { useTheme } from '@/theme';
 import { ThemeVars } from '@/theme/ThemeVars';
+import { PreferencesProvider } from '@/store/preferences';
 import { QuizQueryProvider } from '@/store/query';
 import { CompanionProvider, useCompanion } from '@/store/companion';
 import CompanionScreen from '@/features/auth/CompanionScreen';
@@ -30,6 +31,7 @@ export default function RootLayout() {
   if (!fontsLoaded && !fontError) return null;
   return (
     <SafeAreaProvider>
+      <PreferencesProvider>
       <ThemeVars>
         <SettingsProvider>
           <CompanionProvider>
@@ -37,6 +39,7 @@ export default function RootLayout() {
           </CompanionProvider>
         </SettingsProvider>
       </ThemeVars>
+      </PreferencesProvider>
     </SafeAreaProvider>
   );
 }
@@ -111,9 +114,9 @@ function Navigator() {
           }}
         >
           <Stack.Protected guard={!user}>
-            <Stack.Screen name="index" options={{ title: 'Quiz ZH' }} />
-            <Stack.Screen name="login" options={{ title: `${t('auth.signIn')} · Quiz ZH` }} />
-            <Stack.Screen name="register" options={{ title: `${t('auth.signUp')} · Quiz ZH` }} />
+            <Stack.Screen name="index" options={{ title: 'Ghim HSK' }} />
+            <Stack.Screen name="login" options={{ title: `${t('auth.signIn')} · Ghim HSK` }} />
+            <Stack.Screen name="register" options={{ title: `${t('auth.signUp')} · Ghim HSK` }} />
           </Stack.Protected>
           <Stack.Protected guard={!!user}>
             <Stack.Screen name="(tabs)" />
@@ -121,6 +124,7 @@ function Navigator() {
             <Stack.Screen name="quiz/[id]" />
             <Stack.Screen name="take/[id]" />
             <Stack.Screen name="dialogue/[slug]" />
+            <Stack.Screen name="account/[section]" />
           </Stack.Protected>
         </Stack>
       </QuizQueryProvider>

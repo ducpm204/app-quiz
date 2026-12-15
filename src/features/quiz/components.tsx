@@ -11,6 +11,8 @@ import {
   type QuizSummary,
 } from '@/services/api';
 import { useTheme } from '@/theme';
+import type { ReactNode } from 'react';
+import type { useQuizzes } from './hooks';
 
 export function LoadingQuiz() {
   const { t } = useT();
@@ -28,6 +30,48 @@ export function QuizError({ error, retry }: { error: unknown; retry: () => void 
     <View className="gap-3">
       <Notice message={apiErrorMessage(error, t, 'quiz.loadFailed')} />
       <Button title={t('common.retry')} secondary onPress={retry} />
+    </View>
+  );
+}
+
+export function QuizResults({
+  result,
+  page,
+  onPageChange,
+  empty,
+}: {
+  result: ReturnType<typeof useQuizzes>;
+  page: number;
+  onPageChange: (page: number) => void;
+  empty: ReactNode;
+}) {
+  const { t } = useT();
+  if (result.isPending) return <LoadingQuiz />;
+  if (result.isError) return <QuizError error={result.error} retry={() => void result.refetch()} />;
+  if (!result.data.data.length) return empty;
+
+  return (
+    <View className="gap-4">
+      {result.data.data.map((quiz) => (
+        <QuizCard key={quiz.id} quiz={quiz} />
+      ))}
+      <View className="flex-row items-center justify-between gap-3">
+        <Button
+          title={t('common.previous')}
+          secondary
+          disabled={page <= 1}
+          onPress={() => onPageChange(page - 1)}
+        />
+        <Txt variant="small">
+          {page}/{result.data.meta.last_page}
+        </Txt>
+        <Button
+          title={t('common.next')}
+          secondary
+          disabled={page >= result.data.meta.last_page}
+          onPress={() => onPageChange(page + 1)}
+        />
+      </View>
     </View>
   );
 }

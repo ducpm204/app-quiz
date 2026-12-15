@@ -1,15 +1,15 @@
 {
   "expo": {
-    "name": "Quiz ZH",
-    "slug": "quiz-zh",
+    "name": "Ghim HSK",
+    "slug": "ghim-hsk",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "quizzh",
+    "scheme": "ghimhsk",
     "userInterfaceStyle": "automatic",
     "ios": {
       "icon": "./assets/images/icon.png",
-      "bundleIdentifier": "com.pmd.quiz.zh",
+      "bundleIdentifier": "com.ghim.hsk",
       "buildNumber": "1",
       "deploymentTarget": "16.4",
       "supportsTablet": false,
@@ -25,7 +25,7 @@
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "com.pmd.quiz.zh",
+      "package": "com.ghim.hsk",
       "versionCode": 1,
       "permissions": ["android.permission.INTERNET"],
       "blockedPermissions": [
@@ -38,7 +38,7 @@
       "bundler": "metro",
       "output": "static",
       "favicon": "./assets/images/favicon.png",
-      "title": "Quiz ZH - Học tiếng Trung cùng Ming và Lan",
+      "title": "Ghim HSK - Học tiếng Trung cùng Ming và Lan",
       "meta": {
         "description": "Học và luyện tập tiếng Trung cùng Ming và Lan.",
         "keywords": "tiếng Trung, HSK, 中文, quiz"
@@ -80,7 +80,7 @@
       [
         "expo-audio",
         {
-          "microphonePermission": "Cho phép Quiz ZH dùng mic để bạn thu giọng và luyện hội thoại.",
+          "microphonePermission": "Cho phép Ghim HSK dùng mic để bạn thu giọng và luyện hội thoại.",
           "recordAudioAndroid": true,
           "enableBackgroundPlayback": false,
           "enableBackgroundRecording": false
@@ -93,7 +93,7 @@
     },
     "backgroundColor": "#FCFEF5",
     "primaryColor": "#24563E",
-    "description": "Quiz ZH - Cùng Ming và Lan học và luyện tập tiếng Trung mỗi ngày.",
+    "description": "Ghim HSK - Cùng Ming và Lan học và luyện tập tiếng Trung mỗi ngày.",
     "extra": {
       "router": {
         "origin": false

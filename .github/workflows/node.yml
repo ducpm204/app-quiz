@@ -30,11 +30,11 @@ jobs:
           fi
           npx --yes eas-cli@latest build --platform android --profile preview --non-interactive --wait --json > eas-build.json
           apk_url=$(jq -er '.[0].artifacts.buildUrl | select(type == "string" and startswith("https://"))' eas-build.json)
-          curl --fail --silent --show-error --location --retry 3 --output quiz-zh.apk "$apk_url"
-          unzip -tq quiz-zh.apk AndroidManifest.xml
+          curl --fail --silent --show-error --location --retry 3 --output ghim-hsk.apk "$apk_url"
+          unzip -tq ghim-hsk.apk AndroidManifest.xml
       - name: Upload APK
         uses: actions/upload-artifact@v7
         with:
-          path: quiz-zh.apk
+          path: ghim-hsk.apk
           archive: false
           if-no-files-found: error

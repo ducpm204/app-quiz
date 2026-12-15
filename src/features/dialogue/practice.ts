@@ -1,8 +1,15 @@
 import type { DialogueLine } from '../../services/api/dialogue-types.ts';
 
 export type PracticeMode = 'listen' | 'repeat' | 'roleplay';
-export type LessonProgress = { index: number; completed: boolean; updatedAt: number };
+export type LessonProgress = { index: number; completed: boolean; updatedAt: number; completedAt?: number };
 export type DialogueProgress = Record<string, LessonProgress>;
+
+export function latestUnfinishedLesson(progress: DialogueProgress) {
+  return Object.entries(progress)
+    .filter(([, lesson]) => !lesson.completed)
+    .sort((a, b) => b[1].updatedAt - a[1].updatedAt)[0]?.[0];
+}
+
 export function parseProgress(value: string | null): DialogueProgress {
   try {
     const parsed: unknown = JSON.parse(value ?? '{}');
@@ -16,6 +23,10 @@ export function parseProgress(value: string | null): DialogueProgress {
           Number.isSafeInteger(item.index) &&
           item.index >= 0 &&
           typeof item.completed === 'boolean' &&
+          (item.completedAt === undefined ||
+            (typeof item.completedAt === 'number' &&
+              Number.isFinite(item.completedAt) &&
+              item.completedAt >= 0)) &&
           typeof item.updatedAt === 'number' &&
           Number.isFinite(item.updatedAt),
       ),

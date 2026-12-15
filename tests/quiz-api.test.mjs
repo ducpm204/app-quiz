@@ -38,6 +38,23 @@ const take = {
 };
 const meta = { current_page: 1, last_page: 1, total: 1 };
 
+test('keyword-only quiz search requests the chosen page without curriculum filters', async () => {
+  const api = createQuizApi(async (path) => {
+    const query = new URL(path, 'https://example.test').searchParams;
+    assert.deepEqual(Object.fromEntries(query), { q: '你好 & chào', page: '2' });
+    return {
+      data: [quiz, { ...quiz, id: 5, hsk_version: '2026' }],
+      meta: { current_page: 2, last_page: 2, total: 12 },
+    };
+  });
+  const result = await api.list({ q: '你好 & chào', page: 2 });
+  assert.deepEqual(
+    result.data.map(({ hsk_version }) => hsk_version),
+    ['2.0', '2026'],
+  );
+  assert.equal(result.meta.current_page, 2);
+});
+
 test('common quizzes accept a null host while malformed or missing hosts are rejected', async () => {
   const common = { ...quiz, host: null };
   assert.equal(parseQuiz(common).host, null);

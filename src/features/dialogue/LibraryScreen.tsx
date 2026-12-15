@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, RefreshControl, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
@@ -10,11 +10,13 @@ import { Icon } from './Icon';
 import { useDialogue, useDialogues, useDialogueProgress } from './hooks';
 import { useTopics } from '@/features/quiz/hooks';
 import { StudyBackground } from '@/theme/StudyBackground';
-import { DialogueCover } from './DialogueCover';
+import { LessonMap, ResumeLesson } from './LessonMap';
+import { latestUnfinishedLesson } from './practice';
 
 export default function LibraryScreen() {
   const { t } = useT();
   const { colors } = useTheme();
+  const scroll = useRef<ScrollView>(null);
   const [level, setLevel] = useState<number>();
   const [page, setPage] = useState(1);
   const [topic, setTopic] = useState<number | null>(null);
@@ -23,17 +25,20 @@ export default function LibraryScreen() {
   const { progress, storageError } = useDialogueProgress();
   const lessons = query.data?.data ?? [];
   const topics = topicQuery.data ?? [];
-  const lastSlug = Object.entries(progress)
-    .filter(([, p]) => !p.completed)
-    .sort((a, b) => b[1].updatedAt - a[1].updatedAt)[0]?.[0];
+  const lastSlug = latestUnfinishedLesson(progress);
   const lastQuery = useDialogue(lastSlug ?? '', !!lastSlug);
-  const last = lastQuery.data;
+  const featured = lastQuery.data ?? lessons.find((lesson) => !progress[lesson.slug]?.completed);
   const open = (lesson: DialogueSummary) =>
     router.push({ pathname: '/dialogue/[slug]', params: { slug: lesson.slug } });
+  const changePage = (next: number) => {
+    setPage(next);
+    scroll.current?.scrollTo({ y: 0, animated: false });
+  };
   return (
     <SafeAreaView edges={['top', 'left', 'right']} className="flex-1 bg-bg">
       <StudyBackground />
       <ScrollView
+        ref={scroll}
         contentContainerStyle={{ padding: 20, paddingBottom: 28 }}
         refreshControl={
           <RefreshControl
@@ -47,41 +52,23 @@ export default function LibraryScreen() {
         }
       >
         <View className="w-full max-w-[680px] gap-5 self-center">
-          <View className="flex-row items-center gap-3">
-            <View className="flex-1 gap-1">
-              <Txt variant="title">{t('dialogue.title')}</Txt>
-              <Txt className="text-muted">{t('dialogue.intro')}</Txt>
+          <View className="items-center gap-1 border-b border-border pb-4">
+            <View className="mb-1 h-10 w-10 items-center justify-center rounded-full bg-primary-soft">
+              <Icon name="book" color={colors.primary} size={21} />
             </View>
+            <Txt variant="title" className="text-center text-[28px] leading-9">
+              {t('dialogue.mapTitle')}
+            </Txt>
+            <Txt variant="small" className="text-center text-muted">
+              {t('dialogue.intro')}
+            </Txt>
           </View>
-          {last && (
-            <Pressable
-              onPress={() => open(last)}
-              accessibilityRole="button"
-              accessibilityLabel={`${t('dialogue.continue')}: ${last.title}`}
-              className="gap-3 rounded-lg border border-border bg-surface p-4 active:opacity-80"
-            >
-              <View className="flex-row items-center gap-2">
-                <Icon name="headphones" color={colors.jade} size={20} />
-                <Txt className="font-body-bold text-jade">{t('dialogue.continue')}</Txt>
-              </View>
-              <View className="flex-row items-center gap-3">
-                <DialogueCover uri={last.thumbnail_url ?? last.image_url} title={last.title} thumbnail />
-                <Txt className="flex-1 font-body-bold text-[17px]">{last.title}</Txt>
-              </View>
-              <View className="flex-row items-center justify-between gap-2">
-                <Txt variant="small" className="text-muted">
-                  HSK {last.hsk_level} ·{' '}
-                  {t('dialogue.line', {
-                    current: Math.min((progress[last.slug]?.index ?? 0) + 1, last.lines_count),
-                    total: last.lines_count,
-                  })}
-                </Txt>
-                <View className="flex-row items-center gap-1">
-                  <Txt className="font-body-bold text-jade">{t('dialogue.resume')}</Txt>
-                  <Icon name="chevron" color={colors.jade} size={18} />
-                </View>
-              </View>
-            </Pressable>
+          {featured && (
+            <ResumeLesson
+              lesson={featured}
+              progress={progress[featured.slug]}
+              onOpen={() => open(featured)}
+            />
           )}
           <View className="flex-row gap-2" accessibilityRole="tablist">
             {[undefined, 1, 2, 3].map((value) => (
@@ -128,7 +115,7 @@ export default function LibraryScreen() {
             </ScrollView>
           )}
           <View className="gap-1">
-            <Txt variant="heading">{t('dialogue.lessons')}</Txt>
+            <Txt variant="heading">{t('dialogue.tab')}</Txt>
             {query.isPending ? (
               <View className="items-center gap-3 py-12">
                 <ActivityIndicator color={colors.primary} />
@@ -147,76 +134,33 @@ export default function LibraryScreen() {
                   }}
                 />
               </View>
-            ) : !lessons.length ? (
+            ) : !query.data?.data.length ? (
               <Txt className="py-10 text-muted">{t('dialogue.empty')}</Txt>
             ) : (
-              lessons.map((lesson) => {
-                const done = progress[lesson.slug]?.completed;
-                return (
-                  <Pressable
-                    key={lesson.id}
-                    onPress={() => open(lesson)}
-                    accessibilityRole="button"
-                    accessibilityLabel={`${lesson.title}, HSK ${lesson.hsk_level}, ${t('dialogue.lines', { count: lesson.lines_count })}${done ? `, ${t('dialogue.completed')}` : ''}`}
-                    className="flex-row items-center gap-3 border-b border-border py-4 active:opacity-70"
-                  >
-                    <DialogueCover
-                      uri={lesson.thumbnail_url ?? lesson.image_url}
-                      title={lesson.title}
-                      thumbnail
-                    />
-                    <View className="flex-1 gap-1.5">
-                      <Txt variant="small" className="font-body-bold text-primary">
-                        HSK {lesson.hsk_level}
-                        {lesson.topic ? ` · ${lesson.topic.name}` : ''}
-                      </Txt>
-                      <Txt className="font-body-bold text-[17px] leading-6">{lesson.title}</Txt>
-                      <Txt variant="small" className="text-muted">
-                        {t('dialogue.lines', { count: lesson.lines_count })} ·{' '}
-                        {done
-                          ? t('dialogue.completed')
-                          : lesson.ready_lines_count === 0
-                            ? t('dialogue.noAudio')
-                            : lesson.ready_lines_count === lesson.lines_count
-                              ? t('dialogue.audioReady')
-                              : t('dialogue.partialAudio', { count: lesson.ready_lines_count })}
-                      </Txt>
-                    </View>
-                    <Icon name="chevron" color={colors.muted} size={18} />
-                  </Pressable>
-                );
-              })
+              <LessonMap
+                lessons={lessons}
+                progress={progress}
+                featuredSlug={featured?.slug}
+                page={query.data.page}
+                lastPage={query.data.lastPage}
+                onOpen={open}
+              />
             )}
           </View>
           {query.data && query.data.lastPage > 1 && (
-            <View className="gap-3">
-              <Txt variant="small" className="text-muted">
-                {t('dialogue.page', { current: page, total: query.data.lastPage })}
-              </Txt>
-              <View className="flex-row justify-between">
-                <Pressable
-                  accessibilityRole="button"
-                  disabled={page === 1}
-                  onPress={() => {
-                    setPage((p) => p - 1);
-                    setTopic(null);
-                  }}
-                  className="min-h-12 justify-center px-4 disabled:opacity-40"
-                >
-                  <Txt>{t('dialogue.previous')}</Txt>
-                </Pressable>
-                <Pressable
-                  accessibilityRole="button"
-                  disabled={page === query.data.lastPage}
-                  onPress={() => {
-                    setPage((p) => p + 1);
-                    setTopic(null);
-                  }}
-                  className="min-h-12 justify-center px-4 disabled:opacity-40"
-                >
-                  <Txt>{t('dialogue.next')}</Txt>
-                </Pressable>
-              </View>
+            <View className="flex-row flex-wrap justify-between gap-2">
+              <Button
+                secondary
+                title={t('common.previous')}
+                disabled={page <= 1}
+                onPress={() => changePage(page - 1)}
+              />
+              <Button
+                secondary
+                title={t('common.next')}
+                disabled={page >= query.data.lastPage}
+                onPress={() => changePage(page + 1)}
+              />
             </View>
           )}
           {storageError && (

@@ -13,7 +13,7 @@ export default function QuizDetailScreen({ id }: { id: number }) {
   const quiz = result.data;
   return (
     <Screen>
-      <Button title={t('common.library')} secondary onPress={() => router.replace('/home')} />
+      <Button title={t('common.library')} secondary onPress={() => router.replace('/exercises')} />
       {result.isPending ? (
         <LoadingQuiz />
       ) : result.isError ? (
