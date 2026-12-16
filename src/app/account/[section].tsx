@@ -1,1 +1,1 @@
-export { default } from '@/features/profile/AccountSettingsScreen';
+export { default } from '../../features/profile/AccountSettingsScreen';

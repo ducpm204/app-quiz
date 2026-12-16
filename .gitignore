@@ -21,14 +21,36 @@ expo-env.d.ts
 # Metro
 .metro-health-check*
 
-# debug
+# caches
+.cache/
+.eslintcache
+.parcel-cache/
+.turbo/
+
+# JetBrains
+.idea/
+
+# debug / logs
 npm-debug.*
 yarn-debug.*
 yarn-error.*
+pnpm-debug.*
+lerna-debug.*
+logs/
+*.log
 
 # macOS
 .DS_Store
 *.pem
+
+# Windows
+Thumbs.db
+Thumbs.db:encryptable
+ehthumbs.db
+Desktop.ini
+desktop.ini
+$RECYCLE.BIN/
+*.lnk
 
 # local env files
 .env
@@ -67,6 +89,6 @@ example
 /android
 
 # Local design review artifacts
-/.impeccable/review/
+/.impeccable/
 /.taste-skill/
-/.unslop-anything/review/
+/.unslop-anything/
